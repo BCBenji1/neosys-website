@@ -1,0 +1,96 @@
+.adCard {
+  position: absolute;
+  background: var(--neosys-color-surface);
+  border: 1px solid rgba(255, 100, 40, 0.14);
+  border-radius: 4px;
+  padding: 0.6rem 0.9rem;
+  font-size: 0.72rem;
+  color: var(--neosys-color-text-tertiary);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  opacity: 0;
+  /* translate/scale (not transform) so the pop-in composes with the inline
+     transform: translateX(-100%) used by right-aligned cards */
+  translate: 0 8px;
+  scale: 0.96;
+  transition:
+    opacity 0.35s ease,
+    translate 0.35s ease,
+    scale 0.35s ease,
+    border-color 0.35s ease;
+  pointer-events: none;
+  box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.5);
+}
+
+/* 'near' and 'close' are toggled as plain global classes by Hero.jsx -
+   :global() lets CSS Modules match them without mangling the name. */
+.adCard:global(.near) {
+  opacity: 0.82;
+  translate: 0 0;
+  scale: 1;
+}
+
+.adCard:global(.close) {
+  opacity: 1;
+  translate: 0 -4px;
+  scale: 1.02;
+  border-color: rgba(255, 100, 40, 0.6);
+  box-shadow: 0 0 18px rgba(255, 100, 40, 0.18);
+  color: var(--neosys-color-text-secondary);
+}
+
+.adCard b {
+  display: block;
+  font-family: var(--neosys-font-family-display);
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  color: var(--neosys-color-accent-primary);
+  margin-bottom: 0.2rem;
+  font-weight: 400;
+}
+
+.adCard strong {
+  color: var(--neosys-color-foreground);
+  font-weight: 500;
+}
+
+/* Touch devices have no hover - hide the cards entirely, the graph
+   itself carries the story. */
+@media (hover: none) {
+  .adCard {
+    display: none;
+  }
+}
+
+/* -- Pinned variant --
+   Same card, but shown unconditionally instead of by cursor proximity: the
+   Products overview stages a couple of these over the mockup and staggers them
+   in (Products.module.css .pinnedAd). Declared last so it also wins over the
+   hover:none hide above, which only makes sense for the hero's cursor-revealed
+   cards. `.pinnedAd` supplies the entry animation, so no resting opacity here.
+   -- */
+.pinned {
+  /* The entry animation's keyframes override this while it runs; it's here so
+     that under prefers-reduced-motion - where Products kills the animation
+     outright - the card is still visible instead of stuck at .adCard's
+     resting opacity: 0. */
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+  color: var(--neosys-color-text-secondary);
+  /* --neosys-color-module-accent is set on the Products section root
+     (Products.jsx), so these follow media>orange / jobs>blue / finance>green
+     instead of the hero card's fixed orange. */
+  border-color: color-mix(
+    in srgb,
+    var(--neosys-color-module-accent, var(--neosys-color-accent-primary)) 28%,
+    transparent
+  );
+}
+
+.pinned b {
+  color: var(--neosys-color-module-accent, var(--neosys-color-accent-primary));
+}
+@media (hover: none) {
+  .pinned { display: block }
+}

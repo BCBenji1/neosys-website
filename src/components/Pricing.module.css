@@ -1,0 +1,432 @@
+.pricing {
+  background: var(--neosys-color-background);
+  padding: 13rem 4rem;
+  /* Clear the fixed navbar - see --nav-height in globals.css. 13rem already
+     dwarfs the bar on desktop, so max() leaves this rule untouched; the mobile
+     rule below is the one that actually needed it. */
+  padding-top: max(calc(var(--nav-height) + 1rem), 13rem);
+  /* Deliberately 2rem deeper than the top. The section is geometrically
+     symmetric at 13rem (measured: 208px section-top>eyebrow, 208px
+     card-bottom>section-end), but the card's own 40px inner padding means the
+     last thing you actually see - the CTA button - already sits ~249px off the
+     floor, so an even split reads as bottom-tight. This matches the perceived
+     gap to the perceived one. Desktop only; the ≤900px rule below keeps its
+     own tighter rhythm. */
+  padding-bottom: 15rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.pricing::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 60% 50% at 50% 0%,
+    rgba(255, 100, 40, 0.06) 0%,
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+/* Aurora WebGL backdrop - sits under the header/cards (both are z-index: 1).
+   Needs a dark backdrop: the shader scales its ramp color by intensity, so over
+   a light background it reads as a grey smear. The dropped light theme used to
+   `display: none` this element for exactly that reason (removed 2026-07-31). */
+.auroraBg {
+  position: absolute;
+  /* The aurora hangs from the top of its container and its shader coords are
+     normalized to the canvas, so shrinking the container height scales the
+     WHOLE pattern (glow + spikes) down proportionally - unlike lowering the
+     amplitude prop, which only flattens the spikes. Tune size here. */
+  inset: 0 0 auto 0;
+  height: 75%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.pricingHeader {
+  margin-bottom: 4rem;
+  position: relative;
+  z-index: 1;
+}
+
+.pricingCards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3.5rem;
+  max-width: 62.5rem; /* rem so the grid scales with the large-screen root font-size steps */
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+}
+
+.pricingCard {
+  border: 1px solid var(--neosys-color-border-subtle);
+  border-radius: 4px;
+  padding: 2.5rem 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  position: relative;
+  /* No overflow:hidden - the .popularBadge straddles the top border (top -13px)
+     and would be clipped. The background graph crops itself via its own
+     viewBox slice, so nothing else needs clipping. */
+  transition:
+    border-color 0.3s,
+    transform 0.3s;
+}
+
+.pricingCard:hover {
+  border-color: rgba(255, 100, 40, 0.25);
+  transform: translateY(-4px);
+}
+
+/* Card content sits above the background graph.
+   :where() keeps specificity low so positioned children (.popularBadge)
+   are not overridden. */
+.pricingCard > :where(*:not(.cardGraph)) {
+  position: relative;
+  z-index: 1;
+}
+
+/* -- Background neural-vein graph --
+   `currentColor` gives the whole graph one accent tint. The master opacity here
+   is CONSTANT - hovering the card no longer lifts it. Instead each vein/node
+   carries its own faint resting opacity (set inline) and the cursor-proximity
+   pass in PricingGraph.jsx brightens ONLY the elements the cursor is near, so
+   the graph reads exactly the same at rest whether or not the card is hovered.
+   Master is 0.2 (was 0.09) purely to give that proximity pass headroom to glow;
+   resting per-element opacities are re-based so the at-rest look is unchanged. */
+.cardGraph {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  color: var(--neosys-color-accent-primary);
+  opacity: 0.2;
+  pointer-events: none;
+}
+
+/* Particles drift faintly at ALL times, at a constant brightness. */
+.graphParticle {
+  opacity: 0.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .graphParticle {
+    display: none;
+  }
+}
+
+/* -- Popular card -- */
+
+.popular {
+  border: 1.5px solid rgba(255, 100, 40, 0.9);
+  z-index: 3;
+  box-shadow:
+    0 0 6px 1px rgba(255, 100, 40, 0.5),
+    0 0 20px 5px rgba(255, 100, 40, 0.25),
+    0 0 50px 16px rgba(255, 100, 40, 0.1),
+    0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+/* -- Popular-card hover - the ASCII halo rises and glows WITH the card, so the
+   standard translateY(-4px) card lift never drifts out of register with the
+   art. Driven by :has() on the wrap since the canvas precedes the cards. */
+.haloCanvas {
+  transition:
+    transform 0.3s,
+    filter 0.3s;
+}
+
+.pricingCards:has(.haloCard:hover) .haloCanvas {
+  transform: translateY(-4px);
+  filter: brightness(1.35) drop-shadow(0 0 12px rgba(255, 100, 40, 0.35));
+}
+
+.popularBadge {
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--neosys-color-accent-primary);
+  color: var(--neosys-color-foreground-on-accent);
+  font-family: var(--neosys-font-family-body);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 0.3rem 0.85rem;
+  border-radius: 2px;
+  white-space: nowrap;
+  z-index: 2;
+  /* Dark ring separates the orange badge from the orange halo/glow behind it */
+  box-shadow: 0 0 0 3px var(--neosys-color-background);
+}
+
+.pricingPlan {
+  font-family: var(--neosys-font-family-display);
+  font-size: 0.9rem;
+  letter-spacing: 0.18em;
+  color: var(--neosys-color-accent-primary);
+  margin-bottom: 0.9rem;
+}
+
+.pricingPrice {
+  font-family: var(--neosys-font-family-display);
+  font-size: 3.6rem;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  color: var(--neosys-color-foreground);
+  margin-bottom: 0.4rem;
+}
+
+.pricingPrice sup {
+  font-size: 1.4rem;
+  vertical-align: super;
+  margin-right: 0.05em;
+}
+
+.customPrice {
+  font-size: 2.4rem;
+  padding-top: 0.5rem;
+}
+
+.pricingPeriod {
+  font-size: 0.75rem;
+  color: var(--neosys-color-text-tertiary);
+  margin-bottom: 1.6rem;
+}
+
+.pricingDivider {
+  width: 100%;
+  height: 1px;
+  background: var(--neosys-color-border-subtle);
+  margin-bottom: 1.6rem;
+}
+
+.pricingFeatures {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 2rem;
+  flex: 1;
+}
+
+.pricingFeatures li {
+  font-size: 0.8rem;
+  color: var(--neosys-color-text-secondary);
+  line-height: 1.4;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+}
+
+.pricingFeatures li::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  margin-top: 0.05em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpolyline points='3,9 7,13 13,4' stroke='%23ff6428' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center/contain no-repeat;
+}
+
+.pricingCta {
+  width: 100%;
+  padding: 0.85rem 1.5rem;
+  font-family: var(--neosys-font-family-body);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-radius: 3px;
+  transition:
+    border-color 0.2s,
+    color 0.2s,
+    background 0.2s,
+    transform 0.18s;
+  border: 1px solid var(--neosys-color-border-strong);
+  background: transparent;
+  color: var(--neosys-color-foreground);
+}
+
+.pricingCta:hover {
+  border-color: var(--neosys-color-accent-primary);
+  color: var(--neosys-color-accent-primary);
+  background: rgba(255, 100, 40, 0.06);
+  transform: translateY(-1px);
+}
+
+.popular .pricingCta {
+  background: var(--neosys-color-accent-primary);
+  border-color: var(--neosys-color-accent-primary);
+  color: var(--neosys-color-foreground-on-accent);
+}
+
+/* White here measured 3.68:1 on the darker hover orange - and would invert the
+   rest state, which is now dark ink. Same ink holds at 4.73:1. */
+.popular .pricingCta:hover {
+  background: #e5571f;
+  border-color: #e5571f;
+  color: var(--neosys-color-foreground-on-accent);
+}
+
+.pricingCta:focus-visible {
+  outline: 2px solid var(--neosys-color-accent-primary);
+  outline-offset: 3px;
+}
+
+@media (max-width: 1000px) {
+  .pricingCards {
+    gap: 2rem;
+  }
+}
+
+/* -- Mobile: swipeable snap carousel --
+   One flick = one card: scroll-snap-stop: always forbids the browser from
+   flinging past a snap position, and snap-align: center parks each card in the
+   middle. 92% flex-basis leaves a sliver of the neighbours (the "you can swipe"
+   affordance); 4% side padding lets the first/last card reach dead centre.
+   16px top padding keeps the -13px "Most Popular" badge inside the scroll
+   container's clip. The canvases (Aurora/halo/graphs) are not mounted ≤900px -
+   see Pricing.jsx. */
+@media (max-width: 900px) {
+  .pricing {
+    /* Tighter vertical rhythm - the desktop 13rem band left the section reading
+       as a tall column of empty space on a phone. */
+    padding: 2.75rem 0 3rem;
+    /* Top only - the horizontal 0 is load-bearing, it lets the card carousel
+       bleed to the screen edges. */
+    padding-top: max(calc(var(--nav-height) + 1rem), 2.75rem);
+  }
+  .pricingHeader {
+    padding: 0 1.5rem;
+    /* base is 4rem - far too much air above the cards on a small screen */
+    margin-bottom: 1.75rem;
+  }
+  .pricingCards {
+    display: flex;
+    max-width: none;
+    gap: 0.75rem;
+    overflow-x: auto;
+    /* mandatory + scroll-snap-stop:always below = one firm flick per card */
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    /* 4% side gutters let a near-full-width card still park dead-centre while
+       leaving just a sliver of the neighbour as the "swipe me" affordance. */
+    padding: 16px 4% 6px;
+    scrollbar-width: none;
+    /* Every card is stretched to the tallest one's height, exactly as the
+       desktop grid does. The 2026-09-19 audit changed this to `flex-start` to
+       reclaim the ~200px of empty space under Starter's five features - that
+       change is deliberately reverted and should NOT be reapplied. The empty
+       space is the point: a Starter card that visibly runs out of content
+       before Enterprise does is what makes the dearer tiers read as worth more.
+       Uniform card size is a pricing decision here, not a layout accident. */
+    align-items: stretch;
+  }
+  .pricingCards::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pricingCard {
+    /* Wider: fill the viewport (92%) instead of the old 80% so each card reads
+       as a full page, not a floating column with big side margins. */
+    flex: 0 0 92%;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+    background: var(--neosys-color-surface);
+    /* Squish the interior padding too - the desktop 2.5rem/2rem was a lot of
+       dead border on a phone-width card. */
+    padding: 1.75rem 1.5rem;
+  }
+  /* No hover-lift mid-swipe (tap-highlight ghosts on touch). */
+  .pricingCard:hover {
+    transform: none;
+  }
+  /* -- Vertical tightening inside the card -- */
+  .pricingPlan {
+    margin-bottom: 0.55rem;
+  }
+  .pricingPrice {
+    font-size: 2.9rem;
+    margin-bottom: 0.25rem;
+  }
+  .customPrice {
+    font-size: 2.1rem;
+    padding-top: 0.35rem;
+  }
+  .pricingPeriod {
+    font-size: 0.8rem;
+    margin-bottom: 1.1rem;
+  }
+  .pricingDivider {
+    margin-bottom: 1.1rem;
+  }
+  .pricingFeatures {
+    gap: 0.6rem;
+    margin-bottom: 1.5rem;
+  }
+  .pricingCta {
+    /* 48px, not the 44px floor - primary actions get the larger target. */
+    min-height: 48px;
+  }
+  /* HIG legibility bumps - 15px caption floor. */
+  .pricingFeatures li {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  /* 11px is the mobile label floor (deep-dive/10 §4.3); the desktop 0.62rem
+     rendered at 9.9px, the smallest text on the page. The room comes out of the
+     tracking and padding so the badge still fits the card's top edge without
+     wrapping - it is absolutely positioned and `white-space: nowrap`, so it
+     cannot reflow to make space for itself. */
+  .popularBadge {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    padding: 0.3rem 0.7rem;
+  }
+  .carouselDots {
+    display: flex;
+    justify-content: center;
+    gap: 0;
+    margin-top: 0.75rem;
+    position: relative;
+    z-index: 1;
+  }
+  /* The button is the HIG 44×44 hit target; the visible dot is its ::before. */
+  .carouselDot {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    cursor: pointer;
+  }
+  .carouselDot::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--neosys-color-border-strong);
+    transition:
+      background 0.25s,
+      width 0.25s;
+  }
+  .carouselDotOn::before {
+    background: var(--neosys-color-accent-primary);
+    width: 20px;
+  }
+}

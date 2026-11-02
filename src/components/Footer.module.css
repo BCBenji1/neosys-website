@@ -1,0 +1,110 @@
+.footer {
+  border-top: 1px solid var(--neosys-color-border-subtle);
+  padding: 2rem 4rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--neosys-color-background);
+}
+
+.footerLogo {
+  font-family: var(--neosys-font-family-display);
+  font-size: 1.3rem;
+  letter-spacing: 0.12em;
+  background: linear-gradient(
+    90deg,
+    var(--neosys-color-foreground) 0%,
+    #ff8c42 55%,
+    #ffb347 75%,
+    var(--neosys-color-foreground) 100%
+  );
+  background-size: 200% 100%;
+  background-position: 0% 50%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.footerCopy {
+  font-size: 0.8rem;
+  color: var(--neosys-color-text-tertiary);
+}
+
+/* Mobile-only additions - the desktop footer stays a single logo/copyright row,
+   so these two are simply not rendered above 900px. */
+.footerLinks,
+.footerTagline {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .footer {
+    padding: 2rem 1.5rem;
+    padding-bottom: calc(2rem + env(safe-area-inset-bottom));
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    text-align: left;
+  }
+
+  /* Quick links: two columns of 52px rows separated by hairlines, inside one
+     4px container - edge-to-edge rows, no chevrons. */
+  .footerLinks {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border: 1px solid var(--neosys-color-border-subtle);
+    border-radius: 4px;
+    overflow: hidden;
+    /* Was 1.25rem when a 52px CTA sat between this grid and the wordmark and
+       carried its own 1.75rem below it. With that button gone (see Footer.jsx)
+       the grid is what separates the links from the wordmark, so it inherits
+       the larger gap and the block keeps its old rhythm. */
+    margin-bottom: 1.75rem;
+  }
+  .footerLinks a {
+    display: flex;
+    align-items: center;
+    min-height: 52px;
+    padding: 0 1rem;
+    font-family: var(--neosys-font-family-body);
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--neosys-color-text-secondary);
+    /* Hairlines between cells; the outer container supplies the frame, so only
+       the inner edges are drawn. */
+    border-top: 1px solid var(--neosys-color-border-subtle);
+    border-left: 1px solid var(--neosys-color-border-subtle);
+    transition: color 0.2s;
+  }
+  .footerLinks a:nth-child(-n + 2) {
+    border-top: none;
+  }
+  .footerLinks a:nth-child(odd) {
+    border-left: none;
+  }
+  .footerLinks a:hover {
+    color: var(--neosys-color-accent-primary);
+  }
+
+  .footerLogo {
+    font-size: 1.6rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .footerTagline {
+    display: block;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--neosys-color-text-secondary);
+    margin-bottom: 0.5rem;
+  }
+
+  /* HIG legibility bump */
+  .footerCopy {
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+}

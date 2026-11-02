@@ -1,0 +1,300 @@
+/* MockupPanel.module.css
+ * --
+ * Styles for MockupPanel.jsx - the live data panel used in:
+ *   • ExploreModal right column (all steps)
+ *   • Products overview right column (step 0 preview)
+ *
+ * CSS CUSTOM PROPERTIES (set inline on .panel by MockupPanel.jsx)
+ * --
+ *   --neosys-color-accent-primary  : module hex colour passed via <MockupPanel accent={accent}/>
+ *               Drives: top glow, bar fills, ring arc, pulse, pipeline nodes,
+ *               row dots, badge colours, footer dot.
+ *
+ * GLOBAL CSS VARIABLES (define in :root / global stylesheet)
+ * --
+ *   --neosys-color-background         darkest panel bg      e.g. #0d0d0d
+ *   --neosys-color-background-raised         chrome + footer bg    e.g. #101414
+ *   --neosys-color-background-elevated         node + row fill       e.g. #171717
+ *   --neosys-color-foreground       primary text          e.g. #e8e4db
+ *   --neosys-font-family-display  display font          e.g. 'Bebas Neue', sans-serif
+ *   --neosys-font-family-body     sans-serif font       e.g. 'DM Sans', sans-serif
+ *
+ * WHERE TO EDIT
+ * --
+ * > PANEL DATA (title, subtitle, chart, pipeline, ring, rows)
+ *     > productsData.js  PANEL_CONTENT[module][stepIndex]
+ * > COLUMN HEADERS      > MockupPanel.jsx search 'RECORD'
+ * > FOOTER TEXT         > MockupPanel.jsx search 'NEOSYS v4.1'
+ * > BADGE COLOURS       > badge colour section below
+ * > CHART HEIGHT        > .chartBars { height }
+ * > BAR ANIMATION SPEED > .barFill { transition }
+ * > RING SIZE           > ProgressRing SVG viewBox in MockupPanel.jsx
+ * --
+ */
+
+
+/* -- PANEL SHELL --
+ * > SIZE:           controlled by the parent container (.overviewMockup, .panelWrap)
+ * > BORDER RADIUS:  change 6px
+ * > REVEAL ANIMATION: panel fades + slides up 6px on mount
+ *   Adjust translateY and transition duration below.
+ */
+.panel {
+  width: 100%; height: 100%;
+  background: #0d0d0d;
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 6px;
+  /* The panel is a product screenshot, so it runs its own palette: these values
+     are deliberately a shade off the global dark tokens, not copies of them.
+     (They also used to shield the panel from the light theme, dropped 2026-07-31.) */
+  --neosys-color-background-raised: #101414;
+  --neosys-color-background-elevated: #171717;
+  --neosys-color-foreground: #f0ede6;
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  font-family: var(--neosys-font-family-display);
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+  position: relative;
+}
+
+/* Top accent glow line
+ * > WIDTH:   adjust left/right percentages (currently 10%–90%)
+ * > OPACITY: change 0.5
+ */
+.panel::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 10%; right: 10%; height: 1px;
+  background: var(--neosys-color-accent-primary, #ff6428);
+  opacity: 0.5;
+  border-radius: 0 0 4px 4px;
+  pointer-events: none;
+}
+
+.panelVisible { opacity: 1; transform: translateY(0); }
+
+
+/* -- WINDOW CHROME --
+ * > PADDING:    change 0.6rem 1rem
+ * > BACKGROUND: change var(--neosys-color-background-raised)
+ * > TITLE TEXT: productsData.js  PANEL_CONTENT[module][step].title
+ * > 'LIVE' TEXT: MockupPanel.jsx JSX
+ */
+.chrome {
+  display: flex; align-items: center; gap: 0.75rem;
+  padding: 0.6rem 1rem;
+  background: var(--neosys-color-background-raised, #101414);
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  flex-shrink: 0;
+}
+.chromeDots { display: flex; gap: 5px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.12); }
+.dot[data-color="red"]    { background: rgba(255, 80, 80,0.6); }
+.dot[data-color="yellow"] { background: rgba(245,200,66,0.6); }
+.dot[data-color="green"]  { background: rgba(34,214,160,0.6); }
+.chromeTitle { font-size: 0.65rem; letter-spacing: 0.18em; color: var(--neosys-color-foreground,#e8e4db); flex: 1; }
+.chromeLive { display: flex; align-items: center; gap: 0.3rem; font-size: 0.6rem; letter-spacing: 0.18em; color: var(--neosys-color-accent-primary,#ff6428); }
+
+/* LIVE pulse dot
+ * > Animation duration: change 2s
+ * > Glow spread: change 4px in box-shadow
+ */
+.livePulse {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--neosys-color-accent-primary,#ff6428);
+  animation: liveping 2s ease-in-out infinite;
+}
+@keyframes liveping {
+  0%,100% { box-shadow: 0 0 0 0 var(--neosys-color-accent-primary,#ff6428); }
+  50%      { box-shadow: 0 0 0 4px transparent; }
+}
+
+
+/* -- SUBTITLE BAR --
+ * > SUBTITLE TEXT: productsData.js  PANEL_CONTENT[module][step].subtitle
+ * > MODULE TAG:    MockupPanel.jsx  moduleLabel mapping
+ */
+.subtitleBar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  flex-shrink: 0;
+}
+.subtitleText { font-size: 0.7rem; font-weight: 300; font-family: var(--neosys-font-family-body,'DM Sans',sans-serif); color: rgba(232,228,219,0.5); letter-spacing: 0.04em; }
+.moduleTag    { font-size: 0.6rem; letter-spacing: 0.18em; color: var(--neosys-color-accent-primary,#ff6428); opacity: 0.7; }
+
+
+/* -- TOP ROW: chart/pipeline + ring --
+ * > GAP between visualisation and ring: change gap (currently 1rem)
+ * > PADDING: adjust the padding values
+ */
+.topRow { display: flex; gap: 1rem; align-items: flex-end; padding: 1rem 1rem 0.75rem; flex-shrink: 0; }
+.topLeft { flex: 1; min-width: 0; }
+
+
+/* -- BAR CHART --
+ * > CHART HEIGHT:        change 72px on .chartBars
+ * > BAR GAP:             change gap on .chartBars
+ * > ANIMATION SPEED:     change 0.6s on .barFill transition
+ * > STAGGER PER BAR:     change transitionDelay in MockupPanel.jsx BarChart (55ms)
+ * > DATA:                productsData.js  PANEL_CONTENT[module][step].chart.bars
+ */
+.chartWrap { position: relative; }
+.chartLabel { font-size: 0.62rem; letter-spacing: 0.14em; color: rgba(232,228,219,0.35); margin-bottom: 0.5rem; }
+.chartBars  { display: flex; align-items: flex-end; gap: 4px; height: 72px; position: relative; z-index: 1; }  /* > height + gap */
+.barCol     { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; height: 100%; }
+.barTrack   { flex: 1; width: 100%; background: rgba(255,255,255,0.04); border-radius: 2px 2px 0 0; display: flex; align-items: flex-end; overflow: hidden; }
+.barFill    { width: 100%; border-radius: 2px 2px 0 0; transition: height 0.6s cubic-bezier(0.4,0,0.2,1); position: relative; }  /* > speed */
+.barFill::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: rgba(255,255,255,0.3); border-radius: 2px; }
+.barTick    { font-size: 0.62rem; letter-spacing: 0.06em; color: rgba(232,228,219,0.3); }
+.chartGrid  { position: absolute; inset: 20px 0 18px; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; }
+.gridLine   { width: 100%; height: 1px; background: rgba(255,255,255,0.04); }
+
+
+/* -- PIPELINE --
+ * > NODE SIZE:       change width/height on .pipeNode (currently 22px)
+ * > CONNECTOR HEIGHT: change 1.5px on .pipeConnector
+ * > DATA:            productsData.js  PANEL_CONTENT[module][step].pipeline.steps
+ */
+.pipelineBlock { width: 100%; }
+.pipelineTitle { font-size: 0.62rem; letter-spacing: 0.14em; color: rgba(232,228,219,0.35); margin-bottom: 1rem; }
+.pipeline      { display: flex; align-items: flex-start; gap: 0; width: 100%; }
+.pipeStep      { display: flex; flex-direction: column; align-items: center; flex: 1; position: relative; }
+.pipeNode      { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.15); background: var(--neosys-color-background-elevated,#171717); display: flex; align-items: center; justify-content: center; transition: border-color .3s, background .3s; z-index: 1; position: relative; }
+.pipeConnector { position: absolute; top: 11px; left: calc(50% + 11px); right: calc(-50% + 11px); height: 1.5px; background: rgba(255,255,255,0.1); transition: background .4s ease; }
+.pipeDone .pipeConnector { /* colour set inline in JSX */ }
+.pipeLabel     { font-size: 0.62rem; letter-spacing: 0.12em; color: rgba(232,228,219,0.35); margin-top: 6px; text-align: center; }
+.pipeDone .pipeLabel { color: rgba(232,228,219,0.7); }
+
+
+/* -- PROGRESS RING --
+ * > RING SIZE:         change SVG width/height/viewBox in MockupPanel.jsx (72px)
+ * > ANIMATION SPEED:   change timeout in ProgressRing useEffect (80ms)
+ * > DATA:              productsData.js  PANEL_CONTENT[module][step].ring
+ */
+.ringWrap  { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; flex-shrink: 0; }
+.ringLabel { font-size: 0.6rem; letter-spacing: 0.14em; color: rgba(232,228,219,0.4); text-align: center; }
+
+
+/* -- DATA TABLE --
+ * > COLUMN WIDTHS:  change grid-template-columns on .tableHead and .tableRow
+ *   Current: 1fr (name) | 1fr (meta) | 80px (status) | 70px (value)
+ * > COLUMN HEADERS: MockupPanel.jsx search 'RECORD'
+ * > ROW DATA:       productsData.js  PANEL_CONTENT[module][step].rows
+ * > ROW COUNT:      best at 4 rows
+ */
+.tableBlock { flex: 1; overflow: hidden; padding: 0 1rem 0.5rem; display: flex; flex-direction: column; gap: 2px; }
+.tableHead {
+  display: grid; grid-template-columns: 1fr 1fr 80px 70px;   /* > column widths */
+  gap: 0.5rem; padding: 0.4rem 0.75rem;
+  font-size: 0.6rem; letter-spacing: 0.14em; color: rgba(232,228,219,0.25);
+  border-bottom: 1px solid rgba(255,255,255,0.04); margin-bottom: 2px;
+}
+.tableRow {
+  display: grid; grid-template-columns: 6px 1fr 1fr 80px 70px;  /* 6px = dot column */
+  gap: 0.5rem; align-items: center;
+  padding: 0.45rem 0.75rem;
+  background: rgba(255,255,255,0.02);
+  border: 1px solid rgba(255,255,255,0.04);
+  border-radius: 2px;
+  animation: rowIn 0.3s ease both;
+  transition: background 0.15s;
+}
+.tableRow:hover { background: rgba(255,255,255,0.04); }
+@keyframes rowIn { from { opacity:0; transform:translateX(-6px); } to { opacity:1; transform:translateX(0); } }
+
+.rowDot   { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+.rowName  { font-size: 0.65rem; color: var(--neosys-color-foreground,#e8e4db); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: 0.03em; }
+.rowMeta  { font-size: 0.6rem; color: rgba(232,228,219,0.4); font-family: var(--neosys-font-family-body,sans-serif); font-weight: 300; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rowValue { font-size: 0.62rem; color: var(--neosys-color-foreground,#e8e4db); text-align: right; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+
+
+/* -- STATUS BADGE --
+ * Base badge - colour overridden by .badge_<status> classes below.
+ * Class built from status string in MockupPanel.jsx:
+ *   status:'in review' > class:'badge_in_review'  (spaces > underscores)
+ *
+ * > ADD A NEW STATUS COLOUR - copy a block and rename the class.
+ *   Class format: .badge_<statusword>  (spaces/dashes > underscores)
+ *   Example: status:'on hold' > .badge_on_hold
+ */
+.rowBadge {
+  font-size: 0.62rem; letter-spacing: 0.1em; padding: 2px 6px; border-radius: 2px;
+  text-align: center; white-space: nowrap;
+  border: 1px solid rgba(255,255,255,0.08);
+  color: rgba(232,228,219,0.5); background: rgba(255,255,255,0.03);
+}
+
+/* -- BADGE COLOUR CLASSES --
+ * GREEN  (#22d6a0) - confirmed, approved, live, done, sent, posted, accrued, synced, offered
+ * ACCENT (var)     - active, ingesting, shortlist
+ * YELLOW (#f5c842) - queued, pending, review, in review, paused
+ * RED    (#ff5050) - revision, alert, warning, draft
+ *
+ * > CUSTOM EXAMPLE:
+ *   .badge_on_hold {
+ *     border-color: rgba(160,80,255,0.3);
+ *     color: #a050ff;
+ *     background: rgba(160,80,255,0.05);
+ *   }
+ *   Used with: status: 'on hold' in PANEL_CONTENT rows
+ */
+.badge_done, .badge_synced, .badge_approved, .badge_confirmed,
+.badge_offered, .badge_onboarded, .badge_live, .badge_posted,
+.badge_sent, .badge_accrued, .badge_filed {
+  border-color: rgba(34,214,160,0.3); color: #22d6a0; background: rgba(34,214,160,0.06);
+}
+.badge_active, .badge_ingesting, .badge_shortlist {
+  border-color: rgba(var(--neosys-color-accent-primary-rgb,255 100 40),0.3);
+  color: var(--neosys-color-accent-primary,#ff6428);
+  background: rgba(var(--neosys-color-accent-primary-rgb,255 100 40),0.06);
+}
+.badge_queued, .badge_pending, .badge_review, .badge_paused, .badge_in_review {
+  border-color: rgba(245,200,66,0.3); color: #f5c842; background: rgba(245,200,66,0.05);
+}
+.badge_revision, .badge_alert, .badge_warning, .badge_draft {
+  border-color: rgba(255,80,80,0.3); color: #ff5050; background: rgba(255,80,80,0.05);
+}
+
+
+/* -- SYSTEM FOOTER --
+ * > SYSTEM NAME / STATUS / TIMEZONE: MockupPanel.jsx search 'NEOSYS v4.1'
+ * > BACKGROUND: same as chrome (--neosys-color-background-raised)
+ * > FONT SIZE:  change 0.55rem
+ */
+.footer {
+  display: flex; align-items: center; gap: 1.5rem;
+  padding: 0.5rem 1rem;
+  background: var(--neosys-color-background-raised,#101414);
+  border-top: 1px solid rgba(255,255,255,0.04);
+  font-size: 0.6rem; letter-spacing: 0.12em; color: rgba(232,228,219,0.25);
+  flex-shrink: 0;
+}
+.footerDot {
+  display: inline-block; width: 5px; height: 5px; border-radius: 50%;
+  background: var(--neosys-color-accent-primary,#ff6428); margin-right: 0.35rem; vertical-align: middle;
+}
+
+
+/* == TABLET-WIDTH DESKTOP (901-1279px) =====================================
+ * The four-column table does not fit here. At 920px the row has 340px of
+ * content box: 6px dot + 4 gaps + 80px STATUS + 70px VALUE leaves 152px for
+ * RECORD and DETAIL together -- but RECORD alone wants 120px and DETAIL wants
+ * 154px. Both ellipsised, and RECORD lost the half that carries the meaning
+ * ("UNILEVER ME: Q3 BR..."). STATUS and VALUE have no slack either: the badge
+ * needs 78 of its 80px and the value needs all 70.
+ *
+ * So drop DETAIL, the secondary column, and give its space to RECORD, which
+ * then fits in full. The panel still reads as a complete table.
+ *
+ * Below 901px this component is not rendered at all -- MockupPanelMobile is
+ * (useIsMobile unmounts, never CSS-hides), so this range really is 901-1279.
+ */
+@media (max-width: 1279px) {
+  .tableHead { grid-template-columns: 1fr 80px 70px; }
+  .tableRow  { grid-template-columns: 6px 1fr 80px 70px; }
+  .tableHead > span:nth-child(2) { display: none; }  /* the DETAIL header */
+  .rowMeta { display: none; }                        /* the DETAIL cells */
+}

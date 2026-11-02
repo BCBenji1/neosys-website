@@ -1,0 +1,19 @@
+/* Flag.jsx - inline flag artwork. Width comes from the --neosys-flag-width custom property
+   (default 1.5em); height follows each SVG's own aspect ratio via its viewBox. */
+
+.flag {
+  display: inline-block;
+  width: var(--neosys-flag-width, 1.5em);
+  line-height: 0;
+  flex: none;
+}
+
+.flag svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 2px;
+  /* Hairline ring so the white fields of the US/Cyprus/Singapore flags stay
+     legible against light card and accent backgrounds. */
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.25);
+}

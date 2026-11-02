@@ -1,0 +1,4 @@
+# index.html is hashed for the deploy CSP whenever it contains a real inline
+# script (see public/.htaccess). A hash computed on LF does not match a CRLF
+# checkout, so pin this file to LF and keep one digest valid on every machine.
+index.html text eol=lf

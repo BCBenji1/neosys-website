@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  One page, one entry. This is a single-page site with no router: every nav
+  item is an in-page #anchor, and a sitemap lists documents, not fragments,
+  so #products / #pricing / #news must NOT appear here as separate <url>s.
+  The one <loc> is kept byte-identical to <link rel="canonical"> in
+  index.html - a sitemap URL that disagrees with the canonical is ignored.
+
+  Update <lastmod> when the page's content meaningfully changes; it is a hint,
+  not a ranking factor, and a date that never moves is treated as noise.
+
+  The domain is a token filled from COMPANY.siteUrl (src/data/siteData.js)
+  by vite.config.js; change it there.
+-->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>%NEOSYS_SITE_URL%/</loc>
+    <lastmod>2026-09-06</lastmod>
+  </url>
+</urlset>

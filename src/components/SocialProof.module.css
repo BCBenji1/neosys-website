@@ -1,0 +1,137 @@
+.socialProof {
+  background: var(--neosys-color-foreground);
+  color: var(--neosys-color-foreground-inverse);
+  padding: 5.5rem 6rem 6.5rem;
+  /* Clear the fixed navbar - see --nav-height in globals.css. The 6rem
+     horizontal outlier (every other section is 4rem) is pre-existing and
+     deliberately untouched here. */
+  padding-top: max(calc(var(--nav-height) + 1rem), 5.5rem);
+}
+
+.spHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 4.5rem;
+}
+
+.spNote {
+  font-size: 0.82rem;
+  color: color-mix(in srgb, var(--neosys-color-foreground-inverse) 55%, transparent);
+  max-width: 16.25rem;
+  text-align: right;
+  line-height: 1.6;
+}
+
+/* -- Infinite scroller -- */
+
+.scrollerOuter {
+  overflow: hidden;
+  /* Generous side fade so wordmarks dissolve into whitespace at both edges -
+     adds breathing room and reinforces the premium, unhurried feel. */
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 18%,
+    black 82%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 18%,
+    black 82%,
+    transparent 100%
+  );
+}
+
+.scrollerTrack {
+  display: flex;
+  width: max-content;
+  /* Duration is overwritten inline by SocialProof.jsx (ResizeObserver) to keep
+     px/sec constant regardless of client count; 48s here is just a fallback
+     for the first paint before that effect runs. */
+  animation: ticker 48s linear infinite;
+}
+
+.scrollerHalf {
+  display: flex;
+  align-items: center;
+}
+
+/* Pause on hover for readability */
+.scrollerOuter:hover .scrollerTrack {
+  animation-play-state: paused;
+}
+
+@keyframes ticker {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+/* Plain wordmarks, widely spaced so only ~5 are ever visible at once -
+   generous padding + a hairline divider caps the count and keeps it
+   breathable while reading as a continuous strip of cells. */
+.clientCell {
+  font-family: var(--neosys-font-family-display);
+  font-size: 1.05rem;
+  letter-spacing: 0.12em;
+  color: color-mix(in srgb, var(--neosys-color-foreground-inverse) 45%, transparent);
+  white-space: nowrap;
+  /* Wide horizontal padding does double duty: it keeps the gap generous so
+     only ~5 wordmarks are ever visible AND makes the divider fall evenly
+     between cells (a plain margin would leave the border stranded on one
+     side of the gap). */
+  padding: 1.8rem 9rem;
+  min-width: 12vw;
+  text-align: center;
+  border-right: 1px solid color-mix(in srgb, var(--neosys-color-foreground-inverse) 10%, transparent);
+  transition:
+    color 0.25s ease,
+    background-color 0.25s ease;
+  cursor: default;
+}
+
+.clientCell:hover {
+  background-color: var(--neosys-color-foreground-inverse);
+  color: var(--neosys-color-foreground);
+}
+
+/* -- Responsive -- */
+
+@media (max-width: 900px) {
+  .socialProof {
+    padding: 3.5rem 1.5rem 4rem;
+    padding-top: max(calc(var(--nav-height) + 1rem), 3.5rem);
+  }
+  .spHeader {
+    flex-direction: column;
+    gap: 1rem;
+    align-items: flex-start;
+    margin-bottom: 3rem;
+  }
+  .spNote {
+    text-align: left;
+  }
+  .clientCell {
+    font-size: 0.95rem;
+    min-width: 40vw;
+    padding: 1.4rem 2.5rem;
+  }
+}
+
+/* Respect reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+  .scrollerTrack {
+    animation: none;
+  }
+  .scrollerOuter {
+    overflow-x: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}

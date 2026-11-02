@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Page not found | NEOSYS</title>
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#0a0b0b" />
+    <!--
+      Deliberately self-contained: no bundle, no fonts, no JS. This page is
+      served by Apache's ErrorDocument (see public/.htaccess) on a real HTTP
+      404, and it has to render correctly even when the thing that broke is the
+      build output itself. Everything it needs is in this file.
+    -->
+    <style>
+      :root { color-scheme: dark; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+        box-sizing: border-box;
+        background: #0a0b0b;
+        color: #e8e8e8;
+        font-family: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+        line-height: 1.6;
+      }
+      main { max-width: 34rem; }
+      .code {
+        font-size: 0.78rem;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: #ff6428;
+        margin: 0 0 1rem;
+      }
+      h1 {
+        font-size: clamp(1.8rem, 5vw, 2.6rem);
+        letter-spacing: 0.02em;
+        line-height: 1.15;
+        margin: 0 0 1rem;
+      }
+      p { color: #a8a5a0; margin: 0 0 2rem; }
+      a.home {
+        display: inline-block;
+        padding: 0.85rem 1.6rem;
+        background: #ff6428;
+        color: #0a0b0b;
+        font-weight: 600;
+        font-size: 0.82rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        text-decoration: none;
+        border-radius: 2px;
+      }
+      a.home:hover, a.home:focus-visible { background: #ff7b47; }
+      a.home:focus-visible { outline: 2px solid #e8e8e8; outline-offset: 3px; }
+      .contact { margin-top: 2.5rem; font-size: 0.85rem; color: #78756f; }
+      .contact a { color: #a8a5a0; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="code">Error 404</p>
+      <h1>That page isn&rsquo;t here.</h1>
+      <p>
+        The link may be out of date, or the address mistyped. Everything about
+        NEOSYS (media buying &amp; selling, job costing and finance) lives on
+        one page.
+      </p>
+      <a class="home" href="/">Go to the homepage</a>
+      <p class="contact">
+        Need a hand? <a href="mailto:%NEOSYS_SALES_EMAIL%">%NEOSYS_SALES_EMAIL%</a>
+        &middot; %NEOSYS_HQ_PHONE%
+      </p>
+    </main>
+  </body>
+</html>

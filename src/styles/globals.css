@@ -1,0 +1,774 @@
+/* -- FONTS (self-hosted) --
+ * Bebas Neue (display) + DM Sans (body) are bundled with the site instead of
+ * loaded from Google Fonts. This guarantees identical typography on every
+ * machine - office networks/firewalls that block fonts.googleapis.com can no
+ * longer break the layout, and OSes without the fallback fonts (e.g. Ubuntu,
+ * which has no Impact/Arial Narrow/Helvetica Neue) still get the real faces.
+ * Both are open-source (SIL OFL). Latin subset only. DM Sans is a variable
+ * font, so one file serves weights 300–500. font-display: swap keeps text
+ * visible while the (same-origin, tiny) files load. */
+@font-face {
+  font-family: "Bebas Neue";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/bebas-neue-latin-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 300 500;
+  font-display: swap;
+  src: url("../assets/fonts/dm-sans-latin-var.woff2") format("woff2");
+}
+
+/* -- RESET -- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* Native smooth scrolling for anchor links and programmatic scrollIntoView.
+   Disabled under prefers-reduced-motion so those users get instant jumps.
+
+   SECTION LANDING is deliberately NOT `scroll-snap-type` here. CSS snapping was
+   implemented, measured and reverted: it offers no control over its proximity
+   threshold and corrects symmetrically, so resting on a section start and
+   scrolling one wheel notch put the destination inside the threshold and the
+   browser undid it - the page read as frozen. `mandatory` traps the user inside
+   the sections taller than the viewport. The behaviour lives in
+   src/hooks/useSectionSnap.js instead, which only corrects gestures large enough
+   to be travel and never overrides a small deliberate scroll. See that file.
+
+   DO NOT ADD `scroll-padding-top` HERE either. It is the idiomatic fixed-header
+   pairing and it reintroduces the original bug: insetting the snapport parks the
+   section start edge that far down the viewport, which by definition drags the
+   PREVIOUS section's bottom into the transparent nav strip as a white sliver.
+   That was `scroll-margin-top` (0851fec), reverted in dcfb489. Heading clearance
+   is bought with section top padding derived from --nav-height instead, which
+   pushes the heading down INSIDE its own section without moving the section's top
+   edge off the viewport top. */
+html {
+  scroll-behavior: smooth;
+}
+
+/* -- A NOTE ON `{" "}` IN THE SECTION HEADINGS --
+ * Every section title is split across lines with <br />, e.g.
+ *   <h2 className="section-title">FIND US{" "}<br />ON THE MAP.</h2>
+ * That `{" "}` is not a typo and not decoration - do not "tidy" it away.
+ *
+ * JSX drops whitespace-only lines, and <br> contributes no character of its
+ * own, so `FIND US <br /> ON THE MAP.` yields the accessible name and
+ * textContent "FIND USON THE MAP." - which is what a screen reader announces
+ * and what a crawler or a social unfurl extracts. Every h1/h2 on the site was
+ * affected ("RUN YOURAGENCYSMARTER.", "SIMPLE, TRANSPARENTPRICING.", …).
+ * `{" "}` puts a real space back in the text without changing the rendering: a
+ * trailing space before a forced break is not painted.
+ * -- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* -- TOKENS --
+ * DARK ONLY. There was a light theme (a `:root[data-theme="light"]` block that
+ * re-declared every token below, plus a navbar toggle that persisted the choice
+ * to localStorage). It was dropped on 2026-07-31 - it was unreachable in the UI
+ * and failed contrast badly; see the note in docs/deep-dive/09-app-shell-theming-build.md
+ * for the reasoning and for what to restore if it ever comes back. Do not add
+ * `[data-theme]` selectors: nothing sets that attribute any more.
+ *
+ * One cool-grey structural system for the whole site (backgrounds, surfaces,
+ * borders, ink, muted) - the warm off-white TEXT family (--neosys-color-foreground/--neosys-color-foreground-soft/
+ * --neosys-color-text-secondary/--neosys-color-text-tertiary) is intentionally kept warm, matching the legacy HTML.
+ *
+ * Semantics:
+ *   --neosys-color-background / --neosys-color-background-raised / --neosys-color-background-elevated   page > raised section > surface
+ *   --neosys-color-surface              card background
+ *   --neosys-color-border-subtle / --neosys-color-border-strong hairline > emphasised border
+ *   --neosys-color-foreground                primary foreground AND contrast-band background
+ *   --neosys-color-foreground-inverse                  foreground on contrast bands (Stats, SocialProof)
+ *   --neosys-color-text-secondary / --neosys-color-text-tertiary    secondary / tertiary text
+ *   --neosys-color-accent-primary               brand orange   --neosys-color-accent-green  finance neon green
+ *   --neosys-color-accent-blue          jobs blue
+ * -- */
+:root {
+  --neosys-color-background: #000000;
+  --neosys-color-background-raised: #111212;
+  --neosys-color-background-elevated: #151616;
+  --neosys-color-surface: #000000;
+  --neosys-color-border-subtle: rgba(255, 255, 255, 0.08);
+  --neosys-color-border-strong: rgba(255, 255, 255, 0.16);
+  --neosys-color-foreground: #f0ede6;
+  --neosys-color-foreground-soft: #e0ddd6;
+  --neosys-color-foreground-inverse: #0d0e12;
+  --neosys-color-text-secondary: rgba(240, 237, 230, 0.64);
+  /* 0.4 measured 3.28–3.45:1 on "per month", the footer copyright and the
+     inactive JOBS/FINANCE tabs - under AA, and the tabs read as disabled
+     rather than clickable, which cost more than the contrast did. */
+  --neosys-color-text-tertiary: rgba(240, 237, 230, 0.62);
+  --neosys-color-text-muted: #555555;
+  /* Lighter, warmer muted tone for better readability on low-contrast labels. */
+  --neosys-color-text-muted-alt: #e8e4dbba;
+  --neosys-color-watermark: rgba(240, 237, 230, 0.06);
+  --neosys-color-accent-primary: #ff6428;
+  /* Ink for text sitting ON the brand orange. White measured 2.96:1 there -
+     below AA at any size, and the 45px Reach stat numbers failed even the 3:1
+     large-text floor, which is the proof no arrangement of white-on-this-orange
+     passes. This dark ink is 5.88:1 and leaves #ff6428 itself untouched, which
+     matters: the hex is load-bearing as the media module accent in
+     productsData.js and feeds WebGL via hexToRgb01, so recolouring the orange
+     would ripple into the gears, wisps and aurora. Ink has no such reach.
+     DemoModal's submit button already used dark ink on orange - this
+     generalises that. */
+  --neosys-color-foreground-on-accent: #1a1a1a;
+  --neosys-color-accent-green: #2ee66b;
+  --neosys-color-accent-blue: #4a9eff;
+  --neosys-color-graph-node-fill: rgba(10, 11, 11, 0.92);
+  --neosys-color-navbar-background: rgba(0, 0, 0, 0.5);
+  /* Gear tokens - used by ProductsGears (Products section only) */
+  --neosys-color-gear-line: #484848;
+  --neosys-color-gear-hub: #111212;
+  --neosys-color-gear-fill-start: #111111;
+  --neosys-color-gear-fill-end: #0f0f0f;
+  --neosys-font-family-display: "Bebas Neue", Impact, "Arial Narrow", sans-serif;
+  --neosys-font-family-body: "DM Sans", "Helvetica Neue", Arial, sans-serif;
+  /* Height of the fixed navbar - the single source of truth that was missing.
+     `.nav` consumes it as `min-height`, and every nav-target section derives its
+     top padding from it as `max(calc(var(--nav-height) + 1rem), <original>)`, so
+     the bar's height and the sections' clearance cannot drift apart.
+
+     MEASURED, not guessed: 73.19px desktop / 71.19px mobile in Edge at a 16px
+     root. Values are the next rem step above each so the bar never outgrows its
+     own token. Mobile is nearly as tall as desktop because the logo carries a
+     44px min-height touch floor, which sets the content height there.
+
+     rem, not px, so it tracks the 2K/4K root font-size steps at the bottom of
+     this file - the navbar's own sizing is rem-based and scales with them too.
+
+     The mobile value folds in the notch inset because Navbar.module.css adds
+     `padding-top: calc(0.85rem + env(safe-area-inset-top))`; without it the bar
+     outgrows the token on notched phones and headings clip again on exactly the
+     devices that padding rule exists for. env() is 0px off-notch, so this is
+     inert on ordinary screens and self-correcting on the rest - and the section
+     max() expressions inherit the correction for free. */
+  --nav-height: 4.6rem;
+  /* Ceiling for the two sections that fill the viewport (Hero, Products).
+     A bare `100vh` quietly assumes a landscape monitor. On a 1440p panel
+     rotated to portrait (1440 x 2560 CSS px) it makes each of those sections
+     2560px tall: the copy is flung to the vertical centre of a near-empty
+     screen, and the hero's node graph and wisp field stretch with it, because
+     both are sized in % of the section box.
+
+     The cap is gated on ASPECT RATIO, not on width. An earlier pass shipped a
+     bare `min(100vh, 75vw)`, which keys off viewport width alone and so fired
+     on any narrow-but-not-short window: a browser snapped to half of a 1080p
+     screen is ~960x1040, still wide enough for the desktop layout, and it lost
+     ~320px of hero for no reason. Half-screen windows are ordinary, so the
+     media query below is what actually distinguishes "rotated panel" from
+     "narrow window" - the two look identical if you only measure width.
+
+     Inside the query, 75vw caps a section at a 4:3 box of its own width, which
+     is simply a normal hero shape at that width. `min()` is kept rather than a
+     bare 75vw so the exact-3/4 boundary can't overshoot.
+
+     It stays a `min-height`, so it is a floor and never a clamp: a section
+     whose content needs more room still grows past it. That is what keeps this
+     inert on phones, where content always wins. */
+  --section-full-height: 100vh;
+  color-scheme: dark;
+}
+@media (max-width: 900px) {
+  :root {
+    --nav-height: calc(4.5rem + env(safe-area-inset-top));
+  }
+}
+
+/* Taller than 4:3 means a rotated display, not a narrow window - see
+   --section-full-height above. 1440x2560 is 9:16 and matches; a half-screen
+   960x1040 window is ~12:13 and does not. */
+@media (max-aspect-ratio: 3/4) {
+  :root {
+    --section-full-height: min(100vh, 75vw);
+  }
+}
+
+body {
+  font-family: var(--neosys-font-family-body);
+  background: var(--neosys-color-background);
+  color: var(--neosys-color-foreground);
+  overflow-x: hidden;
+}
+
+/* Overlay-style page scrollbar - matches Firefox's native behavior on every
+   engine: no visible track lane, and a thin thumb that stays fully transparent
+   until you're actively scrolling, then fades back out. The "appear only while
+   scrolling" part isn't expressible in pure CSS for Chromium's styled
+   scrollbar, so App.jsx toggles an `is-scrolling` class on <html>; the thumb's
+   colour is transparent by default and only opaque under that class.
+
+   CRITICAL - target BOTH html AND body. `body` has `overflow-x: hidden`, so per
+   CSS overflow propagation the VIEWPORT scrollbar comes from <body>, not <html>
+   (the root's overflow is `visible`). In Chromium/Edge `html::-webkit-scrollbar`
+   alone therefore styles nothing and you get the default chunky grey bar; only
+   Firefox forgave this. Listing both selectors covers the propagation either
+   way. The engines are kept on separate paths via @supports because Chromium
+   (121+) ignores ::-webkit-scrollbar sizing when scrollbar-width is also set. */
+:root {
+  --neosys-color-scrollbar-thumb: rgba(255, 255, 255, 0.28);
+}
+/* Firefox only. `@-moz-document url-prefix()` is a Mozilla-only at-rule that no
+   other engine parses, so Chromium/Edge skip this whole block and never get
+   `scrollbar-width` set (which would otherwise make them ignore our
+   ::-webkit-scrollbar sizing below). We CANNOT use `@supports not
+   selector(::-webkit-scrollbar)` here: modern Firefox/Nightly now report support
+   for that selector for web-compat, so the guard evaluated false and Firefox fell
+   back to its default fat scrollbar (big rectangle + up/down arrows).
+   Idle = transparent thumb (invisible); active = faint thumb while the class is on.
+   Firefox's `scrollbar-width: thin` renders no arrow buttons. */
+@-moz-document url-prefix() {
+  html,
+  body {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+  }
+  html.is-scrolling,
+  html.is-scrolling body {
+    scrollbar-color: var(--neosys-color-scrollbar-thumb) transparent;
+  }
+}
+/* Chromium / Edge / Safari - own the width here so it can't be overridden by
+   scrollbar-width. The gutter is reserved at 4px, but the thumb is inset to a
+   visible 2px by a transparent 1px border (background-clip keeps the fill inside
+   it); on hover the border collapses so the thumb fills the full 4px for easier
+   grabbing. Track never paints; thumb is transparent until <html> gets
+   `.is-scrolling` (or is hovered), then fades in. */
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+html::-webkit-scrollbar-track,
+body::-webkit-scrollbar-track {
+  background: transparent;
+}
+/* Kill the up/down arrow buttons at the ends of the scrollbar, and the corner
+   where the two scrollbars would meet - no chrome, fully transparent. */
+html::-webkit-scrollbar-button,
+body::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+html::-webkit-scrollbar-corner,
+body::-webkit-scrollbar-corner {
+  background: transparent;
+}
+html::-webkit-scrollbar-thumb,
+body::-webkit-scrollbar-thumb {
+  background: transparent;
+  background-clip: padding-box;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  transition: background 0.3s ease, border-width 0.15s ease;
+}
+html.is-scrolling::-webkit-scrollbar-thumb,
+html.is-scrolling body::-webkit-scrollbar-thumb {
+  background: var(--neosys-color-scrollbar-thumb);
+}
+/* Hover the scrollbar: reveal the thumb and let it fill the full 4px gutter. */
+html::-webkit-scrollbar-thumb:hover,
+body::-webkit-scrollbar-thumb:hover {
+  background: var(--neosys-color-scrollbar-thumb);
+  border-width: 0;
+}
+
+::selection {
+  background: rgba(255, 100, 40, 0.35);
+}
+
+/* -- SHARED ANIMATIONS -- */
+@keyframes fadeDown {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes spinCW {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes spinCCW {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+/* ProductsGears sets data-paused while off-screen - freeze the CSS gear spin
+   (SMIL parts are paused via svg.pauseAnimations()). !important beats the
+   inline animation shorthand on the gear groups. */
+.products-gears-bg[data-paused] * {
+  animation-play-state: paused !important;
+}
+
+/* -- SKIP LINK --
+   The first Tab stop on the page, rendered by App.jsx above <Navbar>. Hidden
+   by moving it off the top of the viewport rather than with display:none or
+   visibility:hidden - those two remove an element from the focus order
+   entirely, which would defeat the whole point. On :focus it slides into the
+   top-left corner as a normal button.
+
+   z-index sits above the navbar (which is fixed) so it is never covered while
+   focused. The transition is inside the reduced-motion guard below; the link
+   still appears instantly, it just doesn't slide. */
+.skip-link {
+  position: fixed;
+  top: 0;
+  left: 1rem;
+  z-index: 2000;
+  transform: translateY(-120%);
+  padding: 0.75rem 1.25rem;
+  /* Matches .btn-primary: same ink, same accent, same type as every other
+     button on the site, so it doesn't read as a stray browser artifact. */
+  background: var(--neosys-color-accent-primary);
+  color: var(--neosys-color-foreground-inverse);
+  font-family: var(--neosys-font-family-body);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  border-radius: 0 0 6px 6px;
+  transition: transform 0.18s ease;
+}
+.skip-link:focus {
+  transform: translateY(0);
+}
+.skip-link:focus-visible {
+  outline: 2px solid var(--neosys-color-foreground);
+  outline-offset: 2px;
+}
+
+/* <main> is a pure landmark wrapper: the UA stylesheet gives it
+   `display: block` and nothing else, so it adds no margin, no padding and no
+   scroll context, and the sections inside lay out exactly as they did when
+   they were children of <body>. Deliberately NOT `display: contents` - that
+   has a history of dropping the element out of the accessibility tree, which
+   would delete the very landmark this exists to create.
+
+   tabindex="-1" on it (in App.jsx) is what makes the skip link actually move
+   focus: following a fragment link to a non-focusable target scrolls the page
+   but leaves focus on the link in several browsers, so the next Tab would go
+   straight back into the navbar. The outline is suppressed because the target
+   is a whole-page wrapper - a 100%-wide focus ring around everything is noise,
+   and the scroll position already tells the user where they landed. */
+#main-content:focus {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skip-link {
+    transition: none;
+  }
+}
+
+/* -- REVEAL -- */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* -- SECTION TITLE SHARED -- */
+.section-eyebrow {
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--neosys-color-accent-primary);
+  margin-bottom: 0.9rem;
+}
+.section-title {
+  font-family: var(--neosys-font-family-display);
+  font-size: clamp(2.4rem, 4vw, 4rem);
+  letter-spacing: 0.05em;
+  line-height: 1;
+}
+.section-title.dark {
+  color: var(--neosys-color-foreground-inverse);
+}
+
+/* -- BUTTONS --
+ * Grey/ghost buttons: flat industrial hover (border + colour response) - kept.
+ * Orange/gradient buttons (.btn-primary, .nav-cta): a soft cursor-tracked
+ * warm glow (::after) - deliberately subtler than the original: larger radius,
+ * lower alpha, slower fade, so it reads premium rather than "game UI".
+ * -- */
+.btn-primary,
+.btn-ghost,
+.nav-cta {
+  position: relative;
+  overflow: hidden;
+  font-family: var(--neosys-font-family-body);
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border: none;
+  border-radius: 2px;
+  padding: 0.9rem 2rem;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+/* Soft gradient highlight - orange buttons only */
+.btn-primary::after,
+.nav-cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle 80px at var(--neosys-button-glow-position-x, 200%) var(--neosys-button-glow-position-y, 50%),
+    rgba(255, 224, 138, 0.32) 0%,
+    rgba(255, 179, 71, 0.22) 35%,
+    rgba(255, 100, 40, 0.12) 65%,
+    transparent 85%
+  );
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.btn-primary:hover::after,
+.nav-cta:hover::after {
+  opacity: 1;
+}
+.btn-primary {
+  background: var(--neosys-color-accent-primary);
+  color: var(--neosys-color-foreground-on-accent);
+}
+.btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 28px -10px rgba(255, 100, 40, 0.45);
+}
+.btn-primary:active {
+  transform: translateY(0);
+  box-shadow: 0 4px 14px -8px rgba(255, 100, 40, 0.4);
+}
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--neosys-color-border-strong);
+  color: var(--neosys-color-foreground);
+}
+.btn-ghost:hover {
+  border-color: var(--neosys-color-accent-primary);
+  color: var(--neosys-color-accent-primary);
+  background: rgba(255, 100, 40, 0.06);
+  transform: translateY(-1px);
+}
+.btn-ghost:active {
+  transform: translateY(0);
+}
+.nav-cta {
+  background: var(--neosys-color-foreground);
+  color: var(--neosys-color-foreground-inverse);
+  padding: 0.6rem 1.4rem;
+  /* A two-line CTA pill is never the right answer - it grows the fixed bar
+     from 36px to 53px and pushes the whole layout. Whenever the label no
+     longer fits, the bar should tighten around it (see the 901–1100px band in
+     Navbar.module.css), not let the button reflow. 2026-09-19 audit §5.1. */
+  white-space: nowrap;
+}
+.nav-cta:hover {
+  background: var(--neosys-color-accent-primary);
+  color: var(--neosys-color-foreground-on-accent);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 22px -10px rgba(255, 100, 40, 0.45);
+}
+
+.btn-primary:focus-visible,
+.btn-ghost:focus-visible,
+.nav-cta:focus-visible {
+  outline: 2px solid var(--neosys-color-accent-primary);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-primary,
+  .btn-ghost,
+  .nav-cta {
+    transition: none;
+  }
+}
+
+/* HIG minimum touch target on phones - the shared buttons compute to ~32–42px
+   tall from their padding alone. inline-flex centers the label when the
+   min-height kicks in. */
+@media (max-width: 900px) {
+  .btn-primary,
+  .btn-ghost,
+  .nav-cta {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+/* -- LARGE-SCREEN SCALING --
+ * Nearly all sizing on the site is rem-based, so stepping the root font-size
+ * scales typography, spacing and the (rem-converted) section containers
+ * together - at 2K/4K the page reads as the same design, larger, instead of a
+ * small strip lost in margin. Media queries evaluate in CSS px, so OS display
+ * scaling is respected automatically (a 4K monitor at 150% zoom reports
+ * 2560 CSS px and correctly gets the 2K tier, not the 4K one). */
+@media (min-width: 1920px) {
+  html {
+    font-size: 18px;
+  }
+}
+@media (min-width: 2560px) {
+  html {
+    font-size: 22px;
+  }
+}
+@media (min-width: 3840px) {
+  html {
+    font-size: 30px;
+  }
+}
+
+/* -- HIGH-CONTRAST MODES --
+ * The 2026-09-19 audit found zero rules for either of these (§3.7). Both are
+ * real user settings that real people run all day, and this site is unusually
+ * exposed to them: it is built almost entirely out of low-alpha text, hairline
+ * borders and decorative canvases, which is exactly the vocabulary these modes
+ * take away.
+ *
+ * They are NOT the same thing and must not be merged:
+ *   • forced-colors: active - Windows High Contrast. The OS REPLACES the
+ *     palette. Authored colours are overridden; only system colour keywords
+ *     (Canvas, CanvasText, ButtonFace, ButtonText, LinkText, Highlight) mean
+ *     anything. The job here is damage control: make sure nothing that carried
+ *     meaning through colour alone disappears.
+ *   • prefers-contrast: more - the user wants MORE contrast but keeps our
+ *     palette. The job here is to stop dimming things. Because nearly every
+ *     colour on the site resolves through a --neosys-color-* token, re-pinning
+ *     a handful of tokens lifts the whole page at once.
+ * -- */
+
+@media (forced-colors: active) {
+  /* Every canvas on this site is decoration - the wisps, the hero graph, the
+     pricing aurora, the gears, the halo. Forced colours flatten them into
+     grey-on-black noise that reads as broken rendering, and none of them
+     carries information the surrounding text does not. Hide them.
+
+     !important is required, not defensive: Wisps sets display:block as an
+     INLINE style on its canvas, and an inline declaration beats any selector.
+     Verified - without it that one canvas stayed visible while the other three
+     went. */
+  canvas {
+    display: none !important;
+  }
+
+  /* The orange fill IS the button in this design - take the fill away and
+     .btn-primary is a borderless run of text sitting in a paragraph. System
+     colours put the affordance back. */
+  .btn-primary,
+  .btn-ghost,
+  .nav-cta {
+    background: ButtonFace;
+    color: ButtonText;
+    border: 1px solid ButtonBorder;
+  }
+
+  /* The cursor-tracked glow is a radial-gradient that forced colours renders
+     as a flat block over the label. */
+  .btn-primary::after,
+  .nav-cta::after {
+    display: none;
+  }
+
+  /* Our accent outline resolves to a forced colour that may equal the
+     background. Highlight is guaranteed to contrast with Canvas. */
+  .btn-primary:focus-visible,
+  .btn-ghost:focus-visible,
+  .nav-cta:focus-visible,
+  .skip-link:focus-visible,
+  a:focus-visible,
+  button:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 3px;
+  }
+
+  /* The skip link is an orange pill on a dark page; both colours vanish. */
+  .skip-link {
+    background: Canvas;
+    color: LinkText;
+    border: 1px solid CanvasText;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    /* Every one of these was an alpha or a mid-grey chosen to sit BACK from
+       the page. That is the design working as intended - and it is exactly
+       what this user has asked us to stop doing. Full-strength equivalents,
+       same hue family, so the page still looks like itself. */
+    --neosys-color-text-secondary: rgba(240, 237, 230, 0.92);
+    --neosys-color-text-tertiary: rgba(240, 237, 230, 0.9);
+    --neosys-color-text-muted: #b9b9b9;
+    --neosys-color-text-muted-alt: #f2efe8;
+    /* Hairlines at 8%/16% are invisible to anyone who needs this mode; these
+       are the same colours at a weight that actually draws a line. */
+    --neosys-color-border-subtle: rgba(255, 255, 255, 0.3);
+    --neosys-color-border-strong: rgba(255, 255, 255, 0.55);
+    /* Watermark type is set at 6% - decorative, but it is real words, and at
+       6% they are a texture rather than a thing you can read or ignore. */
+    --neosys-color-watermark: rgba(240, 237, 230, 0.22);
+  }
+
+  /* Ghost buttons are defined by their border alone, so they benefit twice
+     over from the token above - but the hover state swaps the border to the
+     accent, which is dimmer than the lifted default. Pin the hover state too so
+     it does not drop back to that dimmer accent. */
+  .btn-ghost,
+  .btn-ghost:hover {
+    border-width: 1px;
+    border-color: var(--neosys-color-foreground);
+  }
+}
+
+/* -- PRINT --
+ * There were no print rules at all (2026-09-19 audit §8). Printing a dark site
+ * with no stylesheet is the worst of both worlds: browsers drop background
+ * colours by default but keep foreground ones, so this page came out as pale
+ * cream text on white paper - legible only as a shape. Someone printing this is
+ * almost certainly taking it into a meeting, so the goal is plain black-on-
+ * white prose, not a screenshot of the design.
+ * -- */
+@media print {
+  /* Force the whole tree back to ink-on-paper. `!important` is load-bearing
+     here: every section sets its own background/colour and print is the one
+     context where overriding all of them at once is correct. */
+  *,
+  *::before,
+  *::after {
+    background: transparent !important;
+    color: #000 !important;
+    /* Card and section frames are hairlines in low-alpha white; on paper they
+       vanish into the page. Force any visible border to ink so the frames read. */
+    border-color: #000 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    /* Kill transitions and animations outright. This is what makes the
+       .reveal override below actually land: without it the element is merely
+       ANIMATING from opacity 0 towards 1 when the print snapshot is taken, and
+       what reaches the paper is whatever value it had reached - measured at
+       0.875 in one test run. Nothing on paper moves anyway. */
+    transition: none !important;
+    animation: none !important;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+  }
+
+  /* Decoration and chrome that means nothing on paper: every canvas, the fixed
+     navbar (which would otherwise stamp itself over the first page), the skip
+     link, and any open modal or its backdrop.
+     The nav selector is deliberately NOT bare `nav`: the footer is a <nav>
+     too, and its links are among the most useful things on a printed page.
+     aria-hidden="true" marks the things already declared meaningless - the
+     ticker's duplicate half, decorative icons, the tab indicator. */
+  canvas,
+  nav[aria-label="Main"],
+  .skip-link,
+  [role="dialog"],
+  [aria-hidden="true"] {
+    display: none !important;
+  }
+
+  /* The nav is fixed, so its reserved space has to come back. */
+  main {
+    padding-top: 0 !important;
+  }
+
+  /* Sections are sized for a viewport; on paper they should be as tall as
+     their content and never split a heading from what follows it. */
+  section {
+    min-height: 0 !important;
+    height: auto !important;
+    padding: 1.5rem 0 !important;
+    break-inside: auto;
+  }
+
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+
+  /* An href is the only way a printed link is usable. Skip in-page anchors -
+     "(#pricing)" after every nav item is noise - and javascript:/mailto: which
+     read fine as-is. */
+  a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.85em;
+    word-break: break-all;
+  }
+
+  /* Reveal-on-scroll leaves elements at opacity 0 until an observer fires, and
+     observers do not fire for content below the fold in a print render - which
+     is how a whole page prints blank. */
+  .reveal,
+  .reveal.visible {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

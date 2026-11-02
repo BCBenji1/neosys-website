@@ -1,0 +1,62 @@
+.cta {
+  padding: 9rem 4rem;
+  /* Clear the fixed navbar - see --nav-height in globals.css. */
+  padding-top: max(calc(var(--nav-height) + 1rem), 9rem);
+  text-align: center;
+  background: var(--neosys-color-background);
+  position: relative;
+  overflow: hidden;
+}
+
+.cta::before {
+  content: "NEOSYS";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--neosys-font-family-display);
+  font-size: 18vw;
+  color: var(--neosys-color-watermark);
+  white-space: nowrap;
+  pointer-events: none;
+  letter-spacing: 0.05em;
+}
+
+.ctaTitle {
+  font-family: var(--neosys-font-family-display);
+  font-size: clamp(3rem, 6vw, 6rem);
+  letter-spacing: 0.05em;
+  line-height: 1;
+  margin-bottom: 1.8rem;
+  position: relative;
+  z-index: 1;
+}
+
+.ctaSub {
+  /* 2026-09-20 type pass, option A. Was 1rem; prose across the site now sits
+     on one 1.0625rem (17px) body size. Line-height left as authored. */
+  font-size: 1.0625rem;
+  color: var(--neosys-color-text-muted-alt);
+  max-width: 28.75rem; /* rem: scales with large-screen root steps */
+  margin: 0 auto 3rem;
+  line-height: 1.75;
+  font-weight: 300;
+  position: relative;
+  z-index: 1;
+}
+
+.ctaActions {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  position: relative;
+  z-index: 1;
+}
+
+@media (max-width: 900px) {
+  .cta {
+    padding: 5rem 1.5rem;
+    padding-top: max(calc(var(--nav-height) + 1rem), 5rem);
+  }
+}

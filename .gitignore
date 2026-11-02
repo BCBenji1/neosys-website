@@ -1,0 +1,21 @@
+node_modules/
+dist/
+
+# env files — never commit secrets
+.env
+.env.*
+!.env.example
+
+.vercel
+.env*
+
+# local archives / backups
+*.zip
+
+# scratch mockups from the brainstorming visual companion
+.superpowers/
+
+# session artifacts and local tooling. Kept on disk for whoever is working
+# here, out of the repo because they document a session or aid development
+# rather than being part of the site.
+.claude/

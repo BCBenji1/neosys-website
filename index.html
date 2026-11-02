@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!-- The bare wordmark, by Lance's call on 2026-09-20. The 2026-09-19
+         audit (§2.1) had lengthened this to a keyword-bearing string; he asked
+         for "NEOSYS" and nothing else. The keywords still reach search engines
+         through the meta description, the og:/twitter: titles and the JSON-LD
+         below, so this is a branding choice, not a lost signal. Leave it. -->
+    <title>NEOSYS</title>
+    <meta
+      name="description"
+      content="NEOSYS is the integrated ERP for advertising agencies: media buying & selling, job costing and finance in one connected platform."
+    />
+    <link rel="canonical" href="%NEOSYS_SITE_URL%/" />
+
+    <!-- Icons. Declaring rel="icon" is also what stops the browser probing
+         /favicon.ico on every load (that was the lone 404 in the console).
+
+         ⚠ STILL MISSING, and it needs a designer or an image tool, not a code
+         change: apple-touch-icon.png (180×180) and a PNG favicon fallback.
+         iOS ignores SVG favicons entirely, so "Add to Home Screen" currently
+         renders a screenshot of the page instead of the mark. Export those two
+         PNGs from favicon.svg, drop them in public/, and add:
+           <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+           <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+         then add them to site.webmanifest's icons array. 2026-09-19 audit §8. -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#0a0b0b" />
+
+    <!-- Font preload. Both faces are self-hosted and declared in globals.css,
+         which is imported from main.jsx - so the browser does not even learn
+         these files exist until the JS bundle has downloaded, parsed and
+         injected the stylesheet. That is three round trips deep. Preloading
+         starts both fetches in the first one.
+
+         The href points at the SOURCE path on purpose: Vite rewrites link
+         hrefs in index.html at build time to the hashed /assets/ filename, so
+         this stays correct across builds. Check dist/index.html after a build
+         if you move the files.
+
+         crossorigin is NOT optional even though the fonts are same-origin -
+         fonts are always fetched in CORS mode, and a preload without it is a
+         different request than the one the CSS makes, so the browser fetches
+         each file TWICE and the preload is worse than useless. -->
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/src/assets/fonts/bebas-neue-latin-400.woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/src/assets/fonts/dm-sans-latin-var.woff2"
+      crossorigin
+    />
+
+    <!-- ── Social sharing ──────────────────────────────────────────────────
+         Without these, every link pasted into LinkedIn/WhatsApp/Slack renders
+         as a bare grey rectangle. Crawlers do not run JS and will not resolve
+         relative paths reliably, so the URLs below must stay ABSOLUTE.
+
+         The domain is a %NEOSYS_…% token, filled at dev/build time from
+         COMPANY.siteUrl in src/data/siteData.js by the plugin in
+         vite.config.js. To change the domain, change it THERE: this file,
+         robots.txt and sitemap.xml all follow.
+
+         og-image.png is 1200×630 and lives in public/. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="NEOSYS" />
+    <meta property="og:url" content="%NEOSYS_SITE_URL%/" />
+    <meta property="og:title" content="NEOSYS: ERP for Advertising Agencies" />
+    <meta
+      property="og:description"
+      content="Media buying & selling, job costing and finance in one connected platform, built for advertising agencies."
+    />
+    <meta property="og:image" content="%NEOSYS_SITE_URL%/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="NEOSYS, one platform for the whole agency: media, jobs and finance."
+    />
+    <meta property="og:locale" content="en_US" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="NEOSYS: ERP for Advertising Agencies" />
+    <meta
+      name="twitter:description"
+      content="Media buying & selling, job costing and finance in one connected platform, built for advertising agencies."
+    />
+    <meta name="twitter:image" content="%NEOSYS_SITE_URL%/og-image.png" />
+    <meta
+      name="twitter:image:alt"
+      content="NEOSYS, one platform for the whole agency: media, jobs and finance."
+    />
+
+    <!-- Structured data (JSON-LD) for search engines. Three linked entities:
+         the company, the site, and the product itself.
+         Everything below is a fact repeated from somewhere else in the repo -
+         keep them in sync:
+           • Domain, email and phone are tokens filled from siteData.js
+             (COMPANY and OFFICES[0], the HQ) by vite.config.js. The street
+             address below is still typed out: keep it matching OFFICES[0]. ONLY the real offices may appear
+             here: that file marks the UK and US entries as PLACEHOLDERS with
+             reserved-fiction phone numbers, and structured data is a
+             machine-readable business record - fake branches do not go in it.
+             Cyprus is real but is not the HQ, so it is left out too.
+           • The offers list is generated from PRICING_PLANS (vite.config.js),
+             so prices can never drift from the cards. CURRENCY ASSUMPTION: USD.
+             The Enterprise plan is deliberately absent: its price is
+             "Custom", and an Offer with no number is worse than no Offer.
+         This is an inline <script>, but it needs NO CSP hash and must not be
+         given one: a <script> whose type is not a JavaScript MIME type is a
+         data block, and the HTML spec stops preparing it before the
+         Content-Security-Policy check ever runs. Edit this freely - script-src
+         in public/.htaccess is plain 'self' and stays that way unless a real,
+         executable inline script is ever added. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "%NEOSYS_SITE_URL%/#organization",
+            "name": "NEOSYS",
+            "url": "%NEOSYS_SITE_URL%/",
+            "logo": "%NEOSYS_SITE_URL%/favicon.svg",
+            "description": "NEOSYS is the integrated ERP for advertising agencies - media buying & selling, job costing and finance in one connected platform.",
+            "email": "%NEOSYS_SALES_EMAIL%",
+            "telephone": "%NEOSYS_HQ_PHONE%",
+            "address": {
+              "@type": "PostalAddress",
+              "streetAddress": "201, Lama Building, Al Barsha 1",
+              "postOfficeBoxNumber": "71210",
+              "addressLocality": "Dubai",
+              "addressCountry": "AE"
+            }
+          },
+          {
+            "@type": "WebSite",
+            "@id": "%NEOSYS_SITE_URL%/#website",
+            "url": "%NEOSYS_SITE_URL%/",
+            "name": "NEOSYS",
+            "publisher": { "@id": "%NEOSYS_SITE_URL%/#organization" },
+            "inLanguage": "en-US"
+          },
+          {
+            "@type": "SoftwareApplication",
+            "@id": "%NEOSYS_SITE_URL%/#software",
+            "name": "NEOSYS",
+            "url": "%NEOSYS_SITE_URL%/",
+            "applicationCategory": "BusinessApplication",
+            "applicationSubCategory": "ERP",
+            "operatingSystem": "Web browser",
+            "description": "ERP for advertising agencies: media buying and selling, job costing and finance in one connected platform.",
+            "publisher": { "@id": "%NEOSYS_SITE_URL%/#organization" },
+            "offers": %NEOSYS_OFFERS_JSON%
+          }
+        ]
+      }
+    </script>
+
+    <!-- The site is dark-only. There used to be an inline script here that read a
+         saved theme from localStorage and set <html data-theme> before first paint;
+         light mode was dropped on 2026-07-31, so there is nothing to apply and it
+         is gone. (The CSP hash in public/.htaccess now covers the JSON-LD
+         block above instead.) See docs/deep-dive/09. -->
+    <!-- Fonts (Bebas Neue + DM Sans) are self-hosted; see @font-face in
+         src/styles/globals.css. No external Google Fonts request is made. -->
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <!-- ── No-JS fallback ──────────────────────────────────────────────────
+         The whole page is client-rendered React, so the raw HTML a non-JS
+         client receives is an empty #root plus the meta tags above. Google
+         executes JS and indexes it anyway, but LinkedIn, Slack, WhatsApp and
+         most AI crawlers do NOT - and neither does a visitor with JS off or
+         blocked. They all used to get a blank page. 2026-09-19 audit §2.4.
+
+         This block never renders for anyone whose browser runs the bundle, so
+         it does not need to be pretty; it needs to say what the product is and
+         give one way to reach a human. Styles are inline because this is the
+         only stylesheet such a client will ever see - the real CSS is imported
+         from JS. (style-src in public/.htaccess allows 'unsafe-inline'.)
+
+         The wrapper paints its OWN background. globals.css is imported from
+         main.jsx, so a no-JS client has no stylesheet whatsoever and the page
+         defaults to white - light text on white is invisible. Do not strip
+         the background/min-height off that outer div.
+
+         Keep in sync with the meta description and the JSON-LD @graph above:
+         all three make the same claim, and a crawler may read any one of them. -->
+    <noscript>
+      <!-- No stylesheet exists here, so body still carries the UA 8px margin. -->
+      <style>
+        body { margin: 0; }
+      </style>
+      <div style="background: #0a0b0b; min-height: 100vh; margin: 0; padding: 4rem 1.5rem; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #e8e8e8; line-height: 1.6">
+        <div style="max-width: 62ch; margin: 0 auto">
+        <h1 style="font-size: 1.75rem; line-height: 1.2; margin: 0 0 0.5rem">NEOSYS: ERP for Advertising Agencies</h1>
+        <p style="margin: 0 0 2rem; color: #a0a0a0">
+          Media buying &amp; selling, job costing and finance in one connected
+          platform, run by agency networks since 1999.
+        </p>
+
+        <h2 style="font-size: 1rem; letter-spacing: 0.08em; text-transform: uppercase; color: #a0a0a0; margin: 0 0 0.75rem">Three connected modules</h2>
+        <ul style="margin: 0 0 2rem; padding-left: 1.25rem">
+          <li><strong>Media</strong>: planning, buying, selling and reconciliation across every channel.</li>
+          <li><strong>Jobs</strong>: job costing, timesheets and production tracking from brief to invoice.</li>
+          <li><strong>Finance</strong>: ledgers, multi-currency, and e-invoicing compliance built in.</li>
+        </ul>
+
+        <h2 style="font-size: 1rem; letter-spacing: 0.08em; text-transform: uppercase; color: #a0a0a0; margin: 0 0 0.75rem">Talk to us</h2>
+        <p style="margin: 0 0 2rem">
+          <a href="mailto:%NEOSYS_SALES_EMAIL%" style="color: #ff6428">%NEOSYS_SALES_EMAIL%</a>
+          &nbsp;·&nbsp;
+          <a href="tel:%NEOSYS_HQ_TEL%" style="color: #ff6428">%NEOSYS_HQ_PHONE%</a><br />
+          201, Lama Building, Al Barsha 1, P.O. Box 71210, Dubai, UAE
+        </p>
+
+        <p style="margin: 0; padding-top: 1.5rem; border-top: 1px solid #2a2a2a; color: #a0a0a0; font-size: 0.875rem">
+          This page needs JavaScript for the interactive product tour, pricing
+          and demo request. Enable it, or email us and we will walk you through
+          it ourselves.
+        </p>
+        </div>
+      </div>
+    </noscript>
+
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

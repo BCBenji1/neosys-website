@@ -1,0 +1,324 @@
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 200;
+  /* 3-column grid: logo (left) | nav links (dead-centered) | controls (right).
+     Unlike flex space-between, the centre column is centred against the NAV
+     itself, so the link group stays put no matter how wide the logo or the
+     right-hand controls get. Columns are placed explicitly (below) so the
+     right group stays in column 3 even on mobile, where the links are hidden. */
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  /* Height comes from the shared --nav-height token (globals.css), not from
+     vertical padding, because the section top paddings derive their nav
+     clearance from that same token - a bar sized by an independent magic number
+     could drift away from the clearance meant to match it. `min-height` rather
+     than `height` so the bar can still grow if content ever wraps; the grid
+     already vertically centres its three columns, so dropping the vertical
+     padding does not move anything. */
+  min-height: var(--nav-height);
+  padding: 0 4rem;
+  /* No background fill - the nav floats over whatever section is behind it, and
+     legibility over light vs dark sections is handled by the `.onLight`
+     chameleon flip below (driven by the IntersectionObserver in Navbar.jsx).
+     The backdrop-filter blur below stays on, so content scrolling under the nav
+     is softened without tinting it. To give the nav a solid frosted fill
+     instead, set `background: var(--neosys-color-navbar-background)` and, if you
+     want an edge, `border-bottom: 1px solid var(--neosys-color-border-subtle)`. */
+  background: transparent;
+  backdrop-filter: blur(16px);
+  animation: fadeDown 0.6s ease both;
+  /* Smooth the foreground colour swap as bands scroll under the nav. */
+  transition: color 0.3s ease;
+}
+
+/* -- Chameleon: nav is currently over a light contrast band --
+   Stats / SocialProof use `background: var(--neosys-color-foreground)` - an
+   off-white band. When one is under the nav we flip the foreground token to
+   `--neosys-color-foreground-inverse`, the OPPOSITE polarity of
+   `--neosys-color-foreground` - so links, the logo base and the menu icon all
+   read correctly against the band, no hard-coded hexes.
+   `--neosys-color-foreground-soft` still holds the original foreground, so we reuse it to keep the
+   filled CTA pill visible (it would otherwise become an invisible dark-on-dark
+   button once `--neosys-color-foreground` is flipped). */
+.onLight {
+  --neosys-color-foreground: var(--neosys-color-foreground-inverse);
+}
+.onLight :global(.nav-cta) {
+  background: var(--neosys-color-foreground-inverse);
+  color: var(--neosys-color-foreground-soft);
+}
+
+/* -- Chameleon: nav is over the orange accent band (Reach) --
+   The section IS brand orange (--neosys-color-accent-primary), and the links' normal :hover colour is
+   ALSO brand orange - so a hovered link would paint orange-on-orange and vanish.
+   This treatment uses fixed colours rather than tokens:
+   near-white links for legibility, and a burnt near-black "ink up" on hover
+   (instead of the orange that disappears) for a high-contrast press state. */
+.onAccent .logo {
+  --neosys-color-foreground: #fff;
+}
+.onAccent .navLinks a,
+.onAccent .menuBtn {
+  color: #fff;
+  opacity: 0.82;
+}
+.onAccent .navLinks a:hover {
+  color: #1a1005;
+  opacity: 1;
+}
+/* The CTA pill is fine at rest on orange (off-white pill, dark text), but its
+   :hover flips to an orange fill that would disappear here - pin it to the same
+   burnt-dark instead. */
+.onAccent :global(.nav-cta):hover {
+  background: #1a1005;
+  color: #fff;
+}
+
+.logo {
+  grid-column: 1;
+  justify-self: start;
+  font-family: var(--neosys-font-family-display);
+  font-size: 1.85rem;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  text-decoration: none;
+  color: var(--neosys-color-foreground);
+  position: relative;
+  background:
+    radial-gradient(
+      circle 38px at var(--neosys-navbar-glow-position-x, 86%) var(--neosys-navbar-glow-position-y, 50%),
+      #ffe08a 0%,
+      #ffb347 25%,
+      #ff6428 55%,
+      transparent 80%
+    ),
+    linear-gradient(90deg, var(--neosys-color-foreground), var(--neosys-color-foreground));
+  background-size: 100% 100%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.navLinks {
+  grid-column: 2;
+  display: flex;
+  gap: 2.5rem;
+  list-style: none;
+}
+
+.navLinks a {
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--neosys-color-foreground);
+  opacity: 0.55;
+  transition:
+    opacity 0.2s,
+    color 0.2s;
+}
+
+.navLinks a:hover {
+  opacity: 1;
+  color: var(--neosys-color-accent-primary);
+}
+
+.navRight {
+  grid-column: 3;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+/* A `.themeToggle` sun/moon button sat here in .navRight, permanently
+   `display: none`. Light mode was dropped on 2026-07-31 and the button with it. */
+
+.menuBtn {
+  display: none;
+  /* HIG minimum touch target (44×44pt) */
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid var(--neosys-color-border-subtle);
+  border-radius: 2px;
+  color: var(--neosys-color-foreground);
+  cursor: pointer;
+}
+
+/* -- Mobile slide-down menu -- */
+
+.mobileMenu {
+  /* OPT OUT OF THE CHAMELEON FLIP. `.onLight` (above) inverts
+     --neosys-color-foreground on the whole .nav so links read against a light
+     band showing through the transparent bar. This panel does NOT let the band
+     through - it paints its own dark ground (below, and opaque at ≤900px) - so
+     inheriting that flip put near-black ink (#0d0e12) on the panel's near-black
+     fill - measured at 1.06:1, i.e. invisible. Re-pin the token to the off-white
+     family for this subtree (7.54:1); -soft is the same escape hatch that
+     `.onLight :global(.nav-cta)` above uses. The .mobileMenuCta at the panel's
+     foot is unaffected either way - .btn-primary fills with the accent token,
+     not this one. */
+  --neosys-color-foreground: var(--neosys-color-foreground-soft);
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  display: none;
+  flex-direction: column;
+  background: var(--neosys-color-navbar-background);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--neosys-color-border-subtle);
+  overflow: hidden;
+  max-height: 0;
+  /* `max-height: 0` + `overflow: hidden` hides the panel visually but leaves its
+     six links and the CTA FOCUSABLE and exposed to assistive tech: tabbing off
+     the logo dropped a keyboard or switch user into seven invisible controls
+     before any page content, and a screen reader still read out a menu that was
+     not open. `visibility: hidden` is what actually removes an element from the
+     tab order and the accessibility tree, in every browser (no `inert` support
+     question), and it is discretely animatable - so it flips to hidden only at
+     the END of the collapse and the panel is still drawn while it closes.
+     Whatever else changes here, the closed panel must not be focusable. */
+  visibility: hidden;
+  transition:
+    max-height 0.3s ease,
+    visibility 0.3s;
+}
+
+/* Edge-to-edge rows - a hairline separator each, no rounded card, no chevrons.
+   56px keeps every row comfortably past the 44px HIG floor. */
+.mobileMenu a {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  padding: 0 1.5rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--neosys-color-foreground);
+  opacity: 0.7;
+  border-top: 1px solid var(--neosys-color-border-subtle);
+  transition:
+    opacity 0.2s,
+    color 0.2s;
+}
+
+.mobileMenu a:hover {
+  opacity: 1;
+  color: var(--neosys-color-accent-primary);
+}
+
+/* Request Demo, pinned to the foot of the open menu. The bar's own CTA is
+   hidden at this width (it squeezed the hamburger), so this is where the
+   primary action lives on a phone - full width, in the thumb zone. */
+/* Two classes deep so it beats the global `.btn-primary` 44px mobile floor in
+   globals.css regardless of stylesheet order. */
+.mobileMenu .mobileMenuCta {
+  width: calc(100% - 3rem);
+  min-height: 52px;
+  margin: 1rem 1.5rem calc(1rem + env(safe-area-inset-bottom));
+  border-top: none;
+}
+
+/* -- SMALL-LAPTOP / TABLET BAND (901–1100px) --
+   Between 901px and ~1020px the desktop bar did not fit: "CONTACT" ran
+   straight into the REQUEST DEMO pill (measured gap: 0px at 901, 941 and 981)
+   and the button wrapped onto two lines, growing from 36px tall to 53px.
+   2026-09-19 audit §5.1.
+
+   The cause is that 900px is the ONLY breakpoint in the codebase, so 901px
+   gets the full desktop bar - 4rem side padding, a 2.5rem link gap and a
+   2rem-padded CTA - on a viewport barely wider than a landscape phone. That
+   band is not exotic: it covers small laptops, iPad landscape (1024 CSS px
+   minus a scrollbar lands inside it) and any half-screen window on a 1920
+   display.
+
+   Rather than move the mobile breakpoint up (which would hide the nav links
+   on real laptops), this tightens the three things that are costing width,
+   in the order they cost the least: side padding first, then the link gap,
+   then the type. The bar stays a desktop bar. Upper bound is 1100px, not
+   1020px, so there is headroom before the break rather than exactly none. */
+@media (min-width: 901px) and (max-width: 1100px) {
+  .nav {
+    padding: 0 2rem;
+  }
+  .navLinks {
+    gap: 1.3rem;
+  }
+  .navLinks a {
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+  }
+  .navRight :global(.nav-cta) {
+    padding: 0.6rem 1rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.05em;
+  }
+}
+
+@media (max-width: 900px) {
+  .nav {
+    /* env() insets keep the fixed bar clear of the notch / rounded corners
+       (viewport-fit=cover in index.html); they resolve to 0 on plain screens. */
+    padding: 0.85rem 1.5rem;
+    padding-top: calc(0.85rem + env(safe-area-inset-top));
+    padding-left: calc(1.5rem + env(safe-area-inset-left));
+    padding-right: calc(1.5rem + env(safe-area-inset-right));
+    /* The centre link column is hidden here, so the desktop 1fr|auto|1fr
+       dead-centre trick only serves to squeeze the right-hand controls below
+       their 44px touch size at phone widths - let columns size naturally. */
+    grid-template-columns: auto auto 1fr;
+  }
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .menuBtn {
+    flex-shrink: 0;
+  }
+  .navLinks {
+    display: none;
+  }
+  /* The bar's CTA squeezes the hamburger below its 44px target at phone widths,
+     so it moves into the menu instead (see .mobileMenuCta) rather than being
+     dropped - the bar stays logo + hamburger. */
+  .navRight :global(.nav-cta) {
+    display: none;
+  }
+  .menuBtn {
+    display: flex;
+  }
+  .mobileMenu {
+    display: flex;
+    /* Opaque, not the bar's translucent fill: the panel now holds six 56px rows
+       plus a CTA, and the hero headline read straight through the old
+       rgba(0,0,0,.5) wherever backdrop-filter wasn't composited. */
+    background: var(--neosys-color-background);
+  }
+  /* Six 56px rows + the 52px CTA and its margins. */
+  .mobileMenuOpen {
+    max-height: 480px;
+    /* Pairs with the `visibility: hidden` on .mobileMenu - see the note there. */
+    visibility: visible;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav {
+    animation: none;
+  }
+  .mobileMenu {
+    transition: none;
+  }
+}

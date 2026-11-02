@@ -1,0 +1,96 @@
+.stats {
+  display: grid;
+  /* minmax(0, …) rather than plain 1fr: a 1fr track refuses to shrink below
+     its content, so one long number used to push its column wider and shove
+     the last card off the edge. */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* Deliberately generous: this pale band is the breath between the dark hero
+     and the dark Products section, and it only does that job if it is big
+     enough to read as a deliberate pause rather than a divider. */
+  padding: 8rem 4rem;
+  /* Keep the heading clear of the fixed navbar. max() rather than adding the two,
+     so the original value still wins wherever it was already generous enough -
+     see --nav-height in globals.css. */
+  padding-top: max(calc(var(--nav-height) + 1rem), 8rem);
+  gap: 2rem;
+  background: var(--neosys-color-foreground);
+  color: var(--neosys-color-foreground-inverse);
+}
+
+/* Every stat carries the same weight: a thick accent rule and a number big
+   enough to be read from across the room. No one cell leads - they are four
+   equal claims, so they get four identical treatments. */
+.statItem {
+  border-left: 6px solid var(--neosys-color-accent-primary);
+  padding-left: 1.5rem;
+  /* Makes the cell a size container, so .statNum can size itself against the
+     cell's own width (cqi) rather than the viewport's. */
+  container-type: inline-size;
+}
+
+/* Fit-to-cell: the full size, unless the number has too many characters to fit
+   the cell at that size. 100cqi is the cell's content width; one Bebas Neue
+   character (plus the letter-spacing) is about --char-em of the font size wide,
+   so cqi / (chars × --char-em) is the largest size that still fits. Short
+   numbers never reach that limit and render exactly as before. */
+.statNum {
+  --char-em: 0.5;
+  font-family: var(--neosys-font-family-display);
+  font-size: min(6rem, 100cqi / (var(--chars, 4) * var(--char-em)));
+  white-space: nowrap;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.statDesc {
+  font-size: 1rem;
+  color: color-mix(in srgb, var(--neosys-color-foreground-inverse) 82%, transparent);
+  margin-top: 0.4rem;
+  line-height: 1.45;
+}
+
+/* Section header - desktop shows the numbers bare; the mobile card stack needs
+   a line of context above it, so it only renders at phone widths. */
+.statsHeader {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 3.5rem 1.5rem 4rem;
+    padding-top: max(calc(var(--nav-height) + 1rem), 3.5rem);
+    gap: 0.75rem;
+  }
+
+  .statsHeader {
+    display: block;
+    grid-column: 1 / -1;
+    font-family: var(--neosys-font-family-display);
+    font-size: 1.5rem;
+    letter-spacing: 0.05em;
+    line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+
+  /* Each stat becomes its own tile lifted off the light band - same accent rule
+     as desktop, now as a card edge. color-mix keeps it a shade brighter than the
+     band, whatever --neosys-color-foreground is retuned to. */
+  .statItem {
+    background: color-mix(in srgb, var(--neosys-color-foreground) 92%, #fff);
+    border: 1px solid color-mix(in srgb, var(--neosys-color-foreground-inverse) 8%, transparent);
+    border-left: 3px solid var(--neosys-color-accent-primary);
+    border-radius: 4px;
+    padding: 1.1rem 1rem 1.2rem;
+  }
+
+  .statNum {
+    font-size: min(3.6rem, 100cqi / (var(--chars, 4) * var(--char-em)));
+  }
+
+  /* HIG legibility bump */
+  .statDesc {
+    font-size: 1rem;
+    color: color-mix(in srgb, var(--neosys-color-foreground-inverse) 82%, transparent);
+  }
+}

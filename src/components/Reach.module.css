@@ -1,0 +1,110 @@
+.reach {
+  background: var(--neosys-color-accent-primary);
+  color: #fff;
+  padding: 5rem 4rem;
+  /* Clear the fixed navbar - see --nav-height in globals.css. */
+  padding-top: max(calc(var(--nav-height) + 1rem), 5rem);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4rem;
+  align-items: center;
+}
+
+.reachEyebrow {
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.8);
+  margin-bottom: 1rem;
+}
+
+.reachTitle {
+  font-family: var(--neosys-font-family-display);
+  font-size: clamp(2.5rem, 4vw, 4.2rem);
+  letter-spacing: 0.05em;
+  line-height: 1;
+  margin-bottom: 1.4rem;
+}
+
+/* White on the orange band tops out at 2.96:1 - dimming it further bought a
+   softness the band cannot afford. Weight, not opacity, does that job here. */
+.reachBody {
+  font-size: 1rem;
+  font-weight: 300;
+  line-height: 1.75;
+  margin-bottom: 2rem;
+}
+
+.offices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.officeTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  --neosys-flag-width: 1.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  padding: 0.35rem 0.8rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  font-weight: 500;
+}
+
+.reachStats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.reachStat {
+  background: rgba(0, 0, 0, 0.15);
+  padding: 1.5rem;
+}
+
+.reachStatNum {
+  font-family: var(--neosys-font-family-display);
+  font-size: 2.8rem;
+}
+
+.reachStatLabel {
+  font-size: 0.72rem;
+  opacity: 0.88;
+  margin-top: 0.2rem;
+}
+
+@media (max-width: 900px) {
+  .reach {
+    grid-template-columns: 1fr;
+    padding: 3rem 1.5rem;
+    padding-top: max(calc(var(--nav-height) + 1rem), 3rem);
+  }
+
+  .reachBody {
+    font-size: 1.0625rem;
+  }
+
+  /* Filled (not outlined) so the chips hold up against the orange band, but
+     still square-cornered - these are tags, not iOS pills. */
+  .officeTag {
+    min-height: 40px;
+    padding: 0.4rem 0.85rem;
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.28);
+    border-radius: 2px;
+    font-size: 0.875rem;
+  }
+
+  .reachStat {
+    background: rgba(0, 0, 0, 0.22);
+    border-radius: 4px;
+    padding: 1.25rem 1rem;
+  }
+
+  .reachStatLabel {
+    font-size: 0.875rem;
+  }
+}

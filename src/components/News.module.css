@@ -1,0 +1,176 @@
+.news {
+  background: var(--neosys-color-background-elevated);
+  padding: 5rem 4rem;
+  /* Clear the fixed navbar - see --nav-height in globals.css. */
+  padding-top: max(calc(var(--nav-height) + 1rem), 5rem);
+  border-top: 1px solid var(--neosys-color-border-subtle);
+  border-bottom: 1px solid var(--neosys-color-border-subtle);
+}
+
+.newsInner {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 5rem;
+  align-items: center;
+}
+
+.newsTitle {
+  font-family: var(--neosys-font-family-display);
+  font-size: clamp(2rem, 3vw, 3.2rem);
+  letter-spacing: 0.04em;
+  line-height: 0.96;
+  margin-bottom: 1.2rem;
+  margin-top: 0.8rem;
+}
+
+.newsDesc {
+  /* 2026-09-20 type pass, option A. Was 0.9rem; prose across the site now sits
+     on one 1.0625rem (17px) body size. Line-height left as authored. */
+  font-size: 1.0625rem;
+  font-weight: 300;
+  color: var(--neosys-color-text-muted-alt);
+  line-height: 1.75;
+}
+
+.newsCards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.newsCard {
+  background: var(--neosys-color-background-raised);
+  border: 1px solid var(--neosys-color-border-subtle);
+  border-radius: 4px;
+  padding: 1.5rem;
+  transition: border-color 0.25s;
+}
+
+.newsCard:hover {
+  border-color: rgba(255, 100, 40, 0.3);
+}
+
+.newsCardFlag {
+  --neosys-flag-width: 2.1rem;
+  line-height: 0;
+  margin-bottom: 0.8rem;
+}
+
+/* The globe is a text emoji, not an SVG - size it with font-size so it matches
+   the ~2.1rem width of the <Flag> SVGs. line-height:1 keeps it from clipping
+   against the parent's line-height:0. */
+.newsCardEmoji {
+  display: inline-block;
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.newsCardTitle {
+  font-family: var(--neosys-font-family-display);
+  font-size: 1.1rem;
+  letter-spacing: 0.1em;
+  margin-bottom: 0.5rem;
+}
+
+.newsCardBody {
+  font-size: 0.78rem;
+  color: var(--neosys-color-text-muted-alt);
+  line-height: 1.6;
+}
+
+.newsBadge {
+  display: inline-block;
+  margin-top: 0.75rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.3rem 0.7rem;
+  border-radius: 2px;
+}
+
+.live {
+  background: rgba(40, 200, 80, 0.14);
+  color: #35d669;
+}
+
+.soon {
+  background: rgba(255, 180, 40, 0.14);
+  color: #ffbd2e;
+}
+
+@media (max-width: 900px) {
+  .news {
+    padding: 3rem 1.5rem;
+    padding-top: max(calc(var(--nav-height) + 1rem), 3rem);
+  }
+  .newsInner {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+  .newsCards {
+    grid-template-columns: 1fr;
+  }
+  /* Header row: flag chip + country on the left, status on the right, body
+     underneath - the status was previously buried below the copy. Grid areas do
+     this without reordering the markup (desktop keeps the stacked layout). */
+  .newsCard {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas:
+      "flag title status"
+      "body body  body";
+    align-items: center;
+    column-gap: 0.7rem;
+    padding: 1.1rem 1.2rem;
+  }
+  .newsCardFlag {
+    grid-area: flag;
+    display: inline-flex;
+    --neosys-flag-width: 1.7rem;
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 0;
+  }
+  .newsCardEmoji {
+    font-size: 1.6rem;
+  }
+  /* Tighter tracking than desktop: the header row shares ~289px with the flag
+     and the status pill, and at .1em the country names wrapped to three lines. */
+  .newsCardTitle {
+    grid-area: title;
+    margin-bottom: 0;
+    letter-spacing: 0.05em;
+    line-height: 1.15;
+  }
+  .newsBadge {
+    grid-area: status;
+    margin-top: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    /* 11px is the label floor - the room comes out of the padding and tracking
+       instead, so the title keeps as much of the row as possible. */
+    font-size: 0.6875rem;
+    letter-spacing: 0.05em;
+    padding: 0.35rem 0.55rem;
+    text-align: center;
+  }
+  /* The live/soon dot - currentColor is already the badge's status colour. */
+  .newsBadge::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  /* HIG legibility bumps */
+  .newsCardBody {
+    grid-area: body;
+    margin-top: 0.75rem;
+    font-size: 0.9375rem;
+  }
+  .newsDesc {
+    font-size: 1rem;
+  }
+}

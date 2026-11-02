@@ -1,0 +1,967 @@
+/* Products.module.css
+ * --
+ * ORGANISATION
+ *   1.  CSS property registration
+ *   2.  Section shell
+ *   3.  Section header
+ *   4.  Tab bar
+ *   5.  Overview grid
+ *       5a. Left column
+ *       5b. Right column
+ *   6.  Float cards + sparkline
+ *   7.  Scan line + particles
+ *   8.  Modal shell + progress bar
+ *   9.  Modal top bar
+ *   10. Modal body
+ *       10a. Left column - intro + step list + nav
+ *       10b. Step card
+ *       10c. Right column - panel wrap + float row + CTA
+ *   11. Shared keyframes
+ *   12. Reduced-motion
+ *   13. Responsive breakpoints
+ * --
+ *
+ * GLOBAL CSS VARIABLES (define in :root / global stylesheet)
+ * --
+ *   --neosys-color-background       darkest bg       e.g. #0a0b0b  (modal + modal-right bg)
+ *   --neosys-color-background-raised       section bg       e.g. #111212
+ *   --neosys-color-background-elevated       surface          e.g. #151616  (feature items, float cards)
+ *   --neosys-color-foreground     primary text     e.g. #e8e4db
+ *   --neosys-color-text-muted-alt    muted text       e.g. rgba(232,228,219,0.5)
+ *   --neosys-color-text-muted     very muted       e.g. rgba(232,228,219,0.3)
+ *   --neosys-font-family-display display font    e.g. 'Bebas Neue', sans-serif
+ *   --neosys-font-family-body   sans-serif font  e.g. 'DM Sans', sans-serif
+ *
+ * MODULE ACCENT (set inline by Products.jsx as --neosys-color-module-accent)
+ *   media   : #ff6428  (orange)
+ *   jobs    : #4a9eff  (blue)
+ *   finance : #22d6a0  (green)
+ * --
+ */
+
+
+/* --
+   1. CSS PROPERTY REGISTRATION
+   Registers --neosys-color-module-accent as an animatable <color> so it transitions
+   smoothly when the tab changes.
+   > initial-value: change to your preferred default module colour.
+   -- */
+
+@property --neosys-color-module-accent {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ff6428;   /* > default accent colour */
+}
+
+
+/* --
+   2. SECTION SHELL
+   > PADDING:    change 5rem 4rem
+   > BACKGROUND: change var(--neosys-color-background-raised)
+   > MIN-HEIGHT: change var(--section-full-height) to auto for content-height
+   -- */
+
+.products {
+  background: var(--neosys-color-background-raised);
+  padding: 5rem 4rem;           /* > section padding */
+  /* Clear the fixed navbar - see --nav-height in globals.css. */
+  padding-top: max(calc(var(--nav-height) + 1rem), 5rem);
+  /* Capped full-viewport height - see --section-full-height in globals.css;
+     a bare 100vh stretches this section on a portrait monitor. */
+  min-height: var(--section-full-height);   /* > full-viewport height */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-sizing: border-box;
+  position: relative;
+  /* visible so the gear machinery can bleed past the section's right edge
+     (the gears stay below the section's top edge - see ProductsGears.jsx) */
+  overflow: visible;
+  transition: --neosys-color-module-accent 350ms ease;
+}
+
+
+/* --
+   3. SECTION HEADER
+   > SPACING: adjust margin-bottom
+   > EYEBROW + TITLE STYLES: in your global stylesheet (.section-eyebrow, .section-title)
+   -- */
+
+.productsHeader {
+  margin-bottom: 2.5rem;        /* > space below header */
+  position: relative;
+  z-index: 1;
+}
+
+
+/* --
+   4. TAB BAR
+   > TAB LABELS + ORDER: productsData.js  TAB_LABELS + TABS
+   > TAB PADDING:        .tabBtn { padding }
+   > TAB FONT SIZE:      .tabBtn { font-size }
+   > INDICATOR COLOUR:   --neosys-color-module-accent (auto)
+   > INDICATOR THICKNESS:.liquidInd { height }
+   > INDICATOR GLOW:     .liquidInd { box-shadow }
+   > SLIDE SPEED:        .liquidInd { transition }
+   -- */
+
+.tabBar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  border-bottom: 1px solid var(--neosys-color-border-subtle);
+  margin-bottom: 3rem;          /* > space between tab bar and overview */
+}
+
+/* Animated underline indicator */
+.liquidInd {
+  position: absolute;
+  bottom: 0;
+  height: 2px;                  /* > indicator thickness */
+  background: var(--neosys-color-module-accent);
+  box-shadow: 0 0 8px var(--neosys-color-module-accent);   /* > glow size */
+  border-radius: 1px 1px 0 0;
+  pointer-events: none;
+  transition:
+    left   .3s cubic-bezier(.4,0,.2,1),
+    width  .3s cubic-bezier(.4,0,.2,1),
+    background 350ms ease;      /* > slide + colour speed */
+}
+
+.tabBtn {
+  position: relative;
+  padding: 1rem 2.5rem;         /* > tab padding */
+  font-family: var(--neosys-font-family-display);
+  font-size: 1rem;              /* > tab font size */
+  letter-spacing: 0.12em;
+  --neosys-color-tab-text: var(--neosys-color-text-tertiary);
+  color: var(--neosys-color-tab-text);
+  background: none; border: none; cursor: pointer;
+  overflow: hidden;
+  transition: color .25s;
+}
+.tabBtn:hover { --neosys-color-tab-text: var(--neosys-color-text-secondary); }
+.tabActive { --neosys-color-tab-text: var(--neosys-color-foreground) !important; }
+.tabBtn:focus-visible { outline: 2px solid var(--neosys-color-module-accent); outline-offset: -2px; border-radius: 2px; }
+
+/* Hover sweep - amber band clipped to the label glyphs only; the button
+   surface stays flat. --neosys-color-tab-text keeps resting/active colours correct. */
+.tabLabel {
+  display: inline-block;
+}
+.tabBtn:hover .tabLabel {
+  color: transparent;
+  background-image: linear-gradient(110deg,
+    var(--neosys-color-tab-text) 35%,
+    rgba(255, 180, 80, 0.9) 50%,
+    var(--neosys-color-tab-text) 65%);
+  background-size: 250% 100%;
+  background-position: 120% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: shimmer 0.5s ease forwards;
+}
+@keyframes shimmer {
+  to { background-position: -30% 0; }
+}
+
+
+/* --
+   5. OVERVIEW GRID
+   > COLUMN RATIO: change grid-template-columns (currently 50/50)
+   > COLUMN GAP:   change gap
+   -- */
+
+.overview {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;   /* > column ratio - try '45% 55%' */
+  gap: 4rem;                         /* > gap between columns */
+  align-items: start;               /* each column is only as tall as its own content -
+                                       the left column ends at the Explore button */
+  animation: fadeUp .4s ease both;
+}
+.overviewFade { opacity: .4; pointer-events: none; }
+
+
+/* -- 5a. LEFT COLUMN -- */
+
+.overviewLeft { display: flex; flex-direction: column; gap: 1.5rem; }
+
+.overviewEyebrow {
+  font-family: var(--neosys-font-family-display);
+  font-size: .8rem; letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--neosys-color-module-accent);
+}
+
+.overviewDesc {
+  /* 2026-09-20 type pass, option A. Was .95rem; prose across the site now sits
+     on one 1.0625rem (17px) body size. Line-height left as authored. */
+  font-size: 1.0625rem; font-weight: 300; line-height: 1.8; color: var(--neosys-color-text-muted-alt);
+  /* Measure cap. This ran to 82 characters a line at 1440px; the readable band
+     is roughly 45–75, past which the eye loses the return sweep and re-reads
+     the line it just finished (2026-09-19 audit §6.3). 62ch is inside that
+     band and, at this size, narrower than the column only on wide screens - so
+     the paragraph tightens where it was too loose and is untouched below. */
+  max-width: 62ch;
+}
+
+/* Feature grid
+ * > LAYOUT: column (default). For 2 columns: grid + grid-template-columns: 1fr 1fr
+ * > GAP:    change gap
+ * > DATA:   productsData.js  PRODUCTS[key].features[]
+ */
+/* Column wrapper - feature list spans the FULL left-column width. It used to
+   match .overviewDesc exactly, but that paragraph now carries a 62ch measure
+   cap (see above), so on wide screens the cards run wider than the prose. That
+   is deliberate: cards are scanned, prose is read, and only prose has a
+   measure limit. The Explore
+   button is the next sibling below, left-aligned under the cards. */
+.featRow {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;    /* feature list fills the column = same width as .overviewDesc */
+  gap: 1.25rem;
+}
+
+.featGrid { display: flex; flex-direction: column; gap: .75rem; width: 100%; min-width: 0; }
+
+.featItem {
+  display: flex; align-items: flex-start; gap: .9rem;
+  padding: .8rem 1rem;          /* > feature card padding */
+  background: var(--neosys-color-background-elevated);
+  border: 1px solid var(--neosys-color-border-subtle);
+  border-radius: 3px;
+  transition: border-color .2s, background .2s;
+  cursor: default;
+}
+.featItem:hover {
+  border-color: color-mix(in srgb, var(--neosys-color-module-accent) 28%, transparent);
+  background: color-mix(in srgb, var(--neosys-color-module-accent) 4%, transparent);
+}
+
+.featIcon {
+  width: 28px; height: 28px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: color-mix(in srgb, var(--neosys-color-module-accent) 14%, transparent);
+  border-radius: 2px;
+  color: var(--neosys-color-module-accent);
+}
+.featIcon svg { width: 14px; height: 14px; }
+
+.featTitle {
+  font-family: var(--neosys-font-family-display);
+  font-size: 1rem; letter-spacing: .1em; color: var(--neosys-color-foreground); margin-bottom: .2rem;
+}
+.featBody { font-size: .78rem; font-weight: 300; line-height: 1.5; color: var(--neosys-color-text-muted-alt); }
+
+/* Explore button
+ * > TEXT:  Products.jsx search 'EXPLORE'
+ * > STYLE: padding, font-size below
+ * > GLOW:  adjust box-shadow spread on hover
+ */
+.exploreBtn {
+  display: flex; align-items: center; gap: .75rem;
+  flex-shrink: 0; white-space: nowrap;
+  align-self: flex-start; /* left-aligned in the left column, under the feature cards */
+  padding: .85rem 1.8rem;
+  background: var(--neosys-color-module-accent); border: none; border-radius: 2px;
+  color: #0a0b0b;
+  font-family: var(--neosys-font-family-display); font-size: .85rem; letter-spacing: .14em;
+  cursor: pointer;
+  transition: opacity .2s, box-shadow .2s, transform .2s;
+}
+.exploreBtn:hover {
+  opacity: .9;
+  box-shadow: 0 0 24px -4px var(--neosys-color-module-accent);
+  transform: translateY(-1px);
+}
+.exploreBtn:focus-visible { outline: 2px solid var(--neosys-color-module-accent); outline-offset: 3px; }
+
+.exploreArrow { transition: transform .2s; }
+.exploreBtn:hover .exploreArrow { transform: translateX(4px); }
+
+
+/* -- 5b. RIGHT COLUMN -- */
+
+.overviewRight { position: relative; display: flex; flex-direction: column; }
+.overviewMockup { border-radius: 4px; overflow: hidden; }
+
+/* Pinned ad-cards floated over the mockup - the hero's AdCard, reused.
+ * > CONTENT + PLACEMENT: productsData.js  PRODUCTS[key].adCards[]  ({ at })
+ * > TIMING:              animationDelay in Products.jsx + the duration below
+ * They sit ABOVE the panel (z-index) and never take pointer events, so the
+ * mockup underneath stays hoverable. Remounted on tab change (the key includes
+ * activeTab), which is what replays this animation per module.
+ */
+.pinnedAd {
+  position: absolute;
+  z-index: 4;
+  pointer-events: none;
+  animation: pinnedAdIn 0.5s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+@keyframes pinnedAdIn {
+  from { opacity: 0; translate: 0 10px; scale: 0.96 }
+  to   { opacity: 1; translate: 0 0;    scale: 1 }
+}
+
+/* Float cards grid in overview
+ * > LAYOUT: 2 columns. Change to 1fr for single column.
+ */
+.overviewFloats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .75rem;
+  margin-top: .75rem;
+}
+
+
+/* --
+   6. FLOAT CARDS + SPARKLINE
+   > CARD CONTENT:  productsData.js  floatCards[]  per step
+   > CARD PADDING:  .floatCard { padding }
+   > STAGGER:       --neosys-animation-delay CSS var (set per card in JSX)
+   > STATUS COLOURS: .status_nominal / .status_warning / .status_critical
+   -- */
+
+.floatCard {
+  background: var(--neosys-color-background-elevated);
+  border: 1px solid var(--neosys-color-border-subtle);
+  border-radius: 3px;
+  padding: .75rem 1rem;
+  display: flex; flex-direction: column; gap: .2rem;
+  animation: floatIn .4s ease var(--neosys-animation-delay, 0ms) both;
+  transition: border-color .25s;
+}
+.floatCard:hover {
+  border-color: color-mix(in srgb, var(--neosys-color-card-accent,#ff6428) 28%, transparent);
+}
+@keyframes floatIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+
+/* The three .fc* rules below all sat under the 11px legibility floor on
+   desktop - 9.3px, 9.9px and 9.0px. Mobile got an 11px floor in the
+   2026-08 pass (deep-dive/10 §4.3); desktop never did, even though these are
+   real content, not mockup chrome (2026-09-19 audit §6.1). Tracking comes
+   down a notch on the label to pay for the extra width the larger type wants,
+   so the two-up card grid keeps its line breaks. The sizes are max(11px, rem)
+   so they hold the 11px floor on normal screens but still follow the 2K/4K
+   root-font ramp instead of freezing at 11px while .fcValue (1rem) grows. */
+.fcLabel {
+  font-family: var(--neosys-font-family-display);
+  font-size: max(11px, 0.6875rem); letter-spacing: .12em;
+  color: var(--neosys-color-card-accent, var(--neosys-color-module-accent)); opacity: .8;
+}
+.fcValue {
+  font-family: var(--neosys-font-family-display); font-size: 1rem;
+  color: var(--neosys-color-foreground); display: flex; align-items: baseline; gap: .2rem;
+}
+.fcUnit { font-size: max(11px, 0.6875rem); color: var(--neosys-color-text-muted-alt); letter-spacing: .06em; }
+
+/* Full card width, not a 64px stub - the curve needs the run to read as a trend.
+   The SVG stretches (preserveAspectRatio="none" in Products.jsx) and the stroke
+   is non-scaling, so widening the card lengthens the line without thickening it. */
+.sparkline { width: 100%; height: 26px; display: block; opacity: .8; margin: 4px 0 2px; }
+
+.fcStatus {
+  display: flex; align-items: center; gap: .3rem;
+  font-family: var(--neosys-font-family-display); font-size: max(11px, 0.6875rem); letter-spacing: .1em;
+  color: var(--neosys-color-text-muted);
+}
+.statusDot { width: 5px; height: 5px; border-radius: 50%; background: var(--neosys-color-text-muted); flex-shrink: 0; }
+
+/* > ADD NEW STATUS: copy a block and rename the class */
+.status_nominal .statusDot { background: #22d6a0; }
+.status_nominal             { color: rgba(34,214,160,.7); }
+.status_warning .statusDot  { background: #f5c842; }
+.status_critical .statusDot { background: #ff5050; }
+
+
+/* --
+   7. SCAN LINE + PARTICLES
+   Decorative sweep during tab switches + panel transitions.
+   > SWEEP SPEED:     .scanActive .scanBar animation duration (currently 150ms)
+   > PARTICLE COUNT:  [...Array(8)] in Products.jsx ScanLine component
+   > COLOUR:          var(--neosys-color-module-accent) in section; var(--neosys-color-accent-primary) in modal
+   -- */
+
+/* container-type so the sweep can travel in cqw (container width) via
+   transform - animating `left` forced a layout pass every frame */
+.scanLine { position: absolute; inset: 0; pointer-events: none; opacity: 0; z-index: 20; overflow: hidden; border-radius: 4px; container-type: inline-size; }
+.scanActive { opacity: 1; }
+
+.scanBar {
+  position: absolute; top: 0; bottom: 0; left: -4px; width: 2px;
+  background: linear-gradient(to bottom, transparent, var(--neosys-color-module-accent, #ff6428), transparent);
+  box-shadow: 0 0 12px 3px var(--neosys-color-module-accent, #ff6428);
+}
+.scanActive .scanBar { animation: scanSweep 150ms ease-out forwards; }  /* > sweep speed */
+@keyframes scanSweep { from { transform: translateX(0); } to { transform: translateX(calc(100cqw + 4px)); } }
+
+.particle { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: var(--neosys-color-module-accent, #ff6428); top: 50%; left: 50%; opacity: 0; }
+.scanActive .particle { animation: burst 350ms ease-out calc(var(--neosys-particle-index) * 20ms) both; }
+@keyframes burst {
+  0%   { opacity: 1; transform: translate(0,0) scale(1); }
+  100% { opacity: 0; transform: translate(calc(cos(calc(var(--neosys-particle-index)*45deg))*28px), calc(sin(calc(var(--neosys-particle-index)*45deg))*28px)) scale(0); }
+}
+
+
+/* --
+   8. MODAL SHELL + PROGRESS BAR
+   > OPEN SPEED:    .modal_opening transition (currently 420ms)
+   > CLOSE SPEED:   .modal_closing transition (currently 380ms)
+   > BACKGROUND:    .modal { background }
+   > PROGRESS HEIGHT: .progressBar { height }
+   > PROGRESS SPEED:  .progressFill { transition }
+   -- */
+
+.modal {
+  position: fixed; inset: 0; z-index: 1000;
+  background: #0a0b0b;
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  clip-path: circle(0% at var(--neosys-modal-origin-x,50%) var(--neosys-modal-origin-y,50%));
+  /* The walkthrough follows the product-screenshot convention and runs its own
+     panel palette - re-pin the tokens the shared classes rely on so it doesn't
+     drift toward the page's. (This also used to shield it from the light theme,
+     dropped 2026-07-31.) */
+  --neosys-color-background-elevated: #151616;
+  --neosys-color-surface: #101414;
+  --neosys-color-border-subtle: rgba(255, 255, 255, 0.08);
+  --neosys-color-border-strong: rgba(255, 255, 255, 0.16);
+  --neosys-color-foreground: #f0ede6;
+  --neosys-color-text-secondary: rgba(240, 237, 230, 0.64);
+  /* Kept in step with the global token (see globals.css) - this local re-pin
+     is what every dimmed label in the walkthrough resolves against, so it is
+     also what keeps them at AA. Don't hardcode rgba(232,228,219,…) in here. */
+  --neosys-color-text-tertiary: rgba(240, 237, 230, 0.62);
+  --neosys-color-text-muted: #555555;
+  --neosys-color-text-muted-alt: #7f7d7b;
+
+  /* -- Walkthrough type scale --
+   * > ONE ramp for the whole modal. Every font-size below points at these -
+   *   change a step here and the bar, rail, pane and CTA all follow.
+   * > Bebas Neue is condensed AND all-caps, so a label set at 14px here reads
+   *   about as large as 11–12px of a normal-width face. That's why the display
+   *   steps sit above what a generic UI scale would suggest.
+   * > rem, so the 2K/4K root font-size steps in globals.css carry through. */
+  --modal-fs-micro:    .75rem;   /* 12px - kb hint, rail bullet numbers      */
+  --modal-fs-eyebrow:  .8125rem; /* 13px - badge, intro eyebrow, stat label  */
+  --modal-fs-label:    .875rem;  /* 14px - tabs, count, close, nav, buttons  */
+  --modal-fs-body:     .9375rem; /* 15px - intro desc, step body, CTA copy   */
+  --modal-fs-title:   1.375rem;  /* 22px - intro title, step headline        */
+  --modal-fs-stat:       2rem;   /* 32px - callout value                     */
+}
+.modal_opening {
+  clip-path: circle(150% at var(--neosys-modal-origin-x) var(--neosys-modal-origin-y));
+  transition: clip-path 420ms cubic-bezier(.4,0,.2,1);  /* > open speed */
+}
+.modal_open { clip-path: circle(150% at var(--neosys-modal-origin-x) var(--neosys-modal-origin-y)); }
+.modal_closing {
+  clip-path: circle(0% at var(--neosys-modal-origin-x) var(--neosys-modal-origin-y));
+  transition: clip-path 380ms cubic-bezier(.4,0,.2,1) 40ms;  /* > close speed */
+}
+
+/* Progress bar - thin accent line growing across the very top */
+.progressBar {
+  width: 100%; height: 2px;         /* > change height for thicker bar */
+  background: rgba(255,255,255,.05);
+  flex-shrink: 0; position: relative; z-index: 11;
+}
+.progressFill {
+  height: 100%; width: 0;
+  transition: width .4s cubic-bezier(.4,0,.2,1);   /* > grow speed */
+  border-radius: 0 1px 1px 0;
+  position: relative;
+}
+/* Glow on the progress fill right edge */
+.progressFill::after {
+  content: ''; position: absolute; right: 0; top: -1px; bottom: -1px; width: 16px;
+  background: linear-gradient(to right, transparent, var(--neosys-color-accent-primary, #ff6428));
+  opacity: .6; filter: blur(2px);
+}
+
+
+/* --
+   9. MODAL TOP BAR
+   > HEIGHT:       .modalBar { height }  (currently 58px)
+   > BACKGROUND:   rgba(10,11,11,.9) - glassmorphism
+   > BLUR:         backdrop-filter: blur(12px)
+   > BADGE STYLE:  .modalBadge
+   > CLOSE BTN:    .modalCloseBtn
+   > KEYBOARD HINT: .kbHint - hide with display:none if not wanted
+   -- */
+
+.modalBar {
+  display: flex; align-items: center; gap: 1rem;
+  padding: 0 2rem; height: 58px;     /* > bar height */
+  border-bottom: 1px solid rgba(255,255,255,.06);
+  background: rgba(10,11,11,.9);
+  backdrop-filter: blur(12px);
+  flex-shrink: 0; z-index: 10;
+}
+
+.modalBarL { display: flex; align-items: center; gap: .85rem; flex: 1; min-width: 0; }
+
+/* > BADGE TEXT: Products.jsx search 'INTERACTIVE WALKTHROUGH' */
+.modalBadge {
+  font-family: var(--neosys-font-family-display); font-size: var(--modal-fs-eyebrow); letter-spacing: .16em;
+  color: var(--neosys-color-accent-primary, #ff6428);
+  border: 1px solid color-mix(in srgb, var(--neosys-color-accent-primary,#ff6428) 40%, transparent);
+  padding: .2rem .6rem; border-radius: 2px; white-space: nowrap; flex-shrink: 0;
+}
+
+/* -- Module tab switcher inside modal bar --
+ * > FONT SIZE:     .modalModuleTab { font-size }
+ * > ACTIVE COLOUR: driven by --neosys-color-tab-accent CSS var set inline per tab
+ * > GAP:           .modalModuleTabs { gap }
+ * > HIDE:          set display:none on .modalModuleTabs
+ */
+.modalModuleTabs {
+  display: flex; align-items: center; gap: .2rem;
+  overflow: hidden;
+}
+
+.modalModuleTab {
+  font-family: var(--neosys-font-family-display); font-size: var(--modal-fs-label); letter-spacing: .12em;
+  color: var(--neosys-color-text-tertiary);
+  background: none; border: 1px solid transparent;
+  padding: .3rem .75rem; border-radius: 2px; cursor: pointer; white-space: nowrap;
+  transition: color .2s, border-color .2s;
+}
+.modalModuleTab:hover { color: var(--neosys-color-foreground); border-color: rgba(255,255,255,.08); }
+.modalModuleTabActive {
+  color: var(--neosys-color-tab-accent, var(--neosys-color-accent-primary, #ff6428));
+  border-color: color-mix(in srgb, var(--neosys-color-tab-accent, var(--neosys-color-accent-primary, #ff6428)) 35%, transparent);
+  background: color-mix(in srgb, var(--neosys-color-tab-accent, var(--neosys-color-accent-primary, #ff6428)) 6%, transparent);
+}
+.modalModuleTab:focus-visible { outline: 1.5px solid var(--neosys-color-accent-primary); outline-offset: 2px; }
+
+/* Step dots */
+.modalDots { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+.modalDot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: rgba(255,255,255,.15); border: none; cursor: pointer; padding: 0;
+  transition: background .2s, transform .2s;
+}
+.modalDot:hover { background: rgba(255,255,255,.35); }
+.modalDotOn { background: var(--neosys-color-accent-primary, #ff6428); transform: scale(1.4); }
+
+.modalBarR { display: flex; align-items: center; gap: 1rem; flex-shrink: 0; }
+
+/* > KEYBOARD HINT: change text or set display:none to hide */
+.kbHint {
+  font-family: var(--neosys-font-family-display); font-size: var(--modal-fs-micro); letter-spacing: .1em;
+  color: var(--neosys-color-text-tertiary);
+}
+
+.modalCount {
+  font-family: var(--neosys-font-family-display); font-size: var(--modal-fs-label); letter-spacing: .12em;
+  color: var(--neosys-color-text-secondary);
+}
+
+/* > CLOSE BUTTON TEXT: Products.jsx search '✕ CLOSE' */
+.modalCloseBtn {
+  padding: .38rem .9rem;
+  background: none; border: 1px solid rgba(255,255,255,.1); border-radius: 2px;
+  color: var(--neosys-color-text-secondary); cursor: pointer;
+  font-family: var(--neosys-font-family-display); font-size: var(--modal-fs-label); letter-spacing: .12em;
+  transition: border-color .2s, color .2s;
+}
+.modalCloseBtn:hover { border-color: rgba(255,255,255,.25); color: var(--neosys-color-foreground); }
+.modalCloseBtn:focus-visible { outline: 2px solid var(--neosys-color-accent-primary); outline-offset: 2px; }
+
+
+/* --
+   10. MODAL BODY
+   > LEFT WIDTH:  change 400px in grid-template-columns
+   > FADE DELAY:  change .3s delay on animation
+   -- */
+
+.modalBody {
+  flex: 1; display: grid;
+  grid-template-columns: 28rem 1fr;   /* > left column width (rem: scales on 2K/4K) */
+  overflow: hidden;
+  opacity: 0;
+  animation: fadeUp .35s ease .3s both;
+}
+
+
+/* -- 10a. LEFT COLUMN -- */
+
+.modalLeft {
+  border-right: 1px solid rgba(255,255,255,.05);
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  background: rgba(6,8,8,.5);
+}
+
+/* Module intro */
+.modalIntro {
+  padding: 1.6rem 2rem 1.25rem;
+  border-bottom: 1px solid rgba(255,255,255,.04);
+  flex-shrink: 0;
+}
+/* > 'HOW IT WORKS' eyebrow text: Products.jsx ExploreModal modalIntroEyebrow */
+.modalIntroEyebrow {
+  display: block;
+  font-family: var(--neosys-font-family-display); font-size: var(--modal-fs-eyebrow); letter-spacing: .18em;
+  color: var(--neosys-color-accent-primary, #ff6428); opacity: .9; margin-bottom: .4rem;
+}
+.modalIntroTitle {
+  font-family: var(--neosys-font-family-display); font-size: var(--modal-fs-title); letter-spacing: .06em;
+  color: var(--neosys-color-foreground); line-height: 1.2; margin-bottom: .5rem;
+}
+.modalIntroDesc { font-size: var(--modal-fs-body); font-weight: 400; line-height: 1.65; color: var(--neosys-color-text-tertiary); }
+
+/* -- 10b. STEP STAGE - rail + paged content pane --
+ * > ONE wheel tick / swipe / click = ONE step. The rail (left) stays put;
+ *   the pane (right of rail) pages its content via .step_exit/.step_enter.
+ * > RAIL WIDTH:      .stepStage { grid-template-columns }
+ * > BULLET SIZE:     .stepBullet { width, height }
+ * > LINE THICKNESS:  .stepLine { width }
+ * > PANE HEADLINE:   .paneHeadline { font-size }
+ * > PANE BODY:       .paneBody { font-size }
+ * > PAGE TRANSITION: .step_exit / .step_enter / .step_idle - direction/speed
+ * > CALLOUT:         .stepCallout, .calloutVal, .calloutLbl
+ */
+
+.stepStage {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 56px 1fr;   /* > rail width */
+  gap: 0;
+  padding: 1.25rem;
+  overflow: hidden;                   /* > no internal scroll - paged only */
+}
+
+/* Rail - always-visible bullets + connectors + truncated headlines */
+.stepRail {
+  display: flex; flex-direction: column;
+  height: 100%;
+}
+
+.railItem {
+  display: flex; flex-direction: column; align-items: center;
+  flex: 1; min-height: 0;
+  background: none; border: none;
+  padding: 0; width: 100%; cursor: pointer;
+}
+.railItem:hover .stepBullet:not(.stepBulletActive) {
+  border-color: rgba(255,255,255,.35);
+  color: var(--neosys-color-foreground);
+}
+.railItem:focus-visible {
+  outline: 1.5px solid var(--neosys-color-accent-primary,#ff6428);
+  outline-offset: 3px;
+  border-radius: 50%;
+}
+
+.railGutter { display: flex; flex-direction: column; align-items: center; height: 100%; padding-top: .15rem; }
+
+.stepBullet {
+  width: 28px; height: 28px; border-radius: 50%;    /* > bullet size */
+  border: 1.5px solid rgba(255,255,255,.15);
+  background: var(--neosys-color-background-elevated);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  transition: border-color .25s, background .25s;
+  font-family: var(--neosys-font-family-display); font-size: var(--modal-fs-micro); color: var(--neosys-color-text-tertiary); letter-spacing: .05em;
+}
+.stepBulletActive { border-color: var(--neosys-color-accent-primary,#ff6428); background: var(--neosys-color-accent-primary,#ff6428); color: #0a0b0b; }
+.stepBulletActive svg { width: 12px; height: 12px; }
+
+.stepLine {
+  flex: 1; width: 1.5px;                             /* > line thickness */
+  background: rgba(255,255,255,.07); margin: 4px 0; min-height: 12px;
+  transition: background .3s;
+}
+.stepLineActive { background: color-mix(in srgb, var(--neosys-color-accent-primary,#ff6428) 40%, transparent); }
+
+/* Pane - the active step's full content, pages in sync with MockupPanel */
+.stepPane {
+  padding: .25rem 0 0 1.5rem;
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  transition: opacity .22s ease, transform .22s ease;  /* > page transition speed */
+}
+/* > exit slides UP + fades - feels like the page scrolling away */
+.step_exit  { opacity: 0; transform: translateY(-16px); }
+/* > enter slides in from BELOW + fades - feels like the next page arriving */
+.step_enter {
+  opacity: 1; transform: none;
+  transition: opacity .35s ease .22s, transform .35s ease .22s;
+}
+.step_idle  { opacity: 1; transform: none; }
+
+.paneIconWrap {
+  width: 34px; height: 34px;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid rgba(255,255,255,.08); border-radius: 6px;
+  background: rgba(255,255,255,.02);
+  margin-bottom: .85rem;
+}
+.paneIconWrap svg { width: 18px; height: 18px; }
+
+.paneHeadline {
+  font-family: var(--neosys-font-family-display);
+  font-size: var(--modal-fs-title); letter-spacing: .03em;   /* > headline size */
+  color: var(--neosys-color-foreground); line-height: 1.25;
+  margin-bottom: .7rem;
+}
+
+.paneBody {
+  font-size: var(--modal-fs-body); font-weight: 400; line-height: 1.7;  /* > body text size */
+  color: var(--neosys-color-text-secondary); margin-bottom: .9rem;
+  flex: 1;
+}
+
+.stepCallout {
+  padding: .7rem 1rem;
+  background: rgba(255,255,255,.03);
+  border: 1px solid rgba(255,255,255,.06);
+  border-left: 2px solid var(--neosys-color-accent-primary,#ff6428);
+  border-radius: 2px; margin-top: auto;
+}
+.calloutStat { display: flex; align-items: baseline; gap: .5rem; margin-bottom: .4rem; }
+.calloutVal {
+  font-family: var(--neosys-font-family-display); font-size: var(--modal-fs-stat);  /* > big stat size */
+  color: var(--neosys-color-accent-primary,#ff6428); letter-spacing: .04em; line-height: 1;
+}
+.calloutLbl {
+  font-family: var(--neosys-font-family-display); font-size: var(--modal-fs-eyebrow); letter-spacing: .13em;
+  color: var(--neosys-color-text-tertiary);
+}
+.calloutBar { height: 2px; background: rgba(255,255,255,.06); border-radius: 1px; overflow: hidden; }
+.calloutBarFill {
+  height: 100%; width: 75%;              /* > change fill amount */
+  border-radius: 1px;
+  animation: barGrow .6s ease .1s both;
+}
+@keyframes barGrow { from { width: 0; } to { width: 75%; } }
+
+/* Prev / Next nav */
+.modalNav {
+  display: flex; gap: .5rem; padding: 1rem 1.25rem;
+  border-top: 1px solid rgba(255,255,255,.04); flex-shrink: 0;
+}
+.navBtn {
+  flex: 1; padding: .6rem; gap: .45rem;
+  background: none; border: 1px solid rgba(255,255,255,.1); border-radius: 2px;
+  color: var(--neosys-color-text-secondary); cursor: pointer;
+  font-family: var(--neosys-font-family-display); font-size: var(--modal-fs-label); letter-spacing: .1em;
+  transition: border-color .2s, color .2s, background .2s;
+  text-align: center; text-decoration: none;
+  display: flex; align-items: center; justify-content: center;
+}
+.navBtn:hover:not(:disabled) { border-color: rgba(255,255,255,.22); color: var(--neosys-color-foreground); }
+.navBtn:disabled { opacity: .35; cursor: not-allowed; }
+.navNext {
+  border-color: color-mix(in srgb, var(--neosys-color-accent-primary,#ff6428) 40%, transparent);
+  color: var(--neosys-color-accent-primary,#ff6428);
+}
+.navNext:hover { background: color-mix(in srgb, var(--neosys-color-accent-primary,#ff6428) 10%, transparent); border-color: var(--neosys-color-accent-primary,#ff6428); }
+.navCTA { background: var(--neosys-color-accent-primary,#ff6428); border-color: var(--neosys-color-accent-primary,#ff6428); color: #0a0b0b; font-weight: 700; }
+.navCTA:hover { opacity: .88; box-shadow: 0 0 18px -4px var(--neosys-color-accent-primary,#ff6428); color: #0a0b0b; }
+
+
+/* -- 10c. RIGHT COLUMN -- */
+
+.modalRight {
+  display: flex; flex-direction: column;
+  overflow-y: auto; padding: 1.75rem; gap: 1rem;
+  background: #0a0b0b;                /* > right column background */
+}
+
+/* Panel wrapper - exit slides right + fades, enter slides in from right */
+.panelWrap { position: relative; transition: opacity .22s ease, transform .22s ease; }
+.panel_exit  { opacity: 0; transform: translateX(14px); }
+.panel_enter { opacity: 1; transform: none; transition: opacity .35s ease .22s, transform .35s ease .22s; }
+.panel_idle  { opacity: 1; transform: none; }
+
+/* Float cards in modal */
+.floatRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px,1fr));  /* > responsive layout */
+  gap: .75rem;
+}
+
+/* CTA strip
+ * > COPY:         Products.jsx search 'Ready to run'
+ * > PRIMARY HREF: Products.jsx search 'REQUEST A DEMO'
+ * > GHOST TEXT:   Products.jsx search 'BACK TO OVERVIEW'
+ */
+.modalCTA {
+  display: flex; align-items: center; gap: 1rem;
+  padding: 1.1rem 1.4rem;
+  background: rgba(255,255,255,.02); border: 1px solid rgba(255,255,255,.05);
+  border-radius: 3px; flex-shrink: 0; flex-wrap: wrap;
+}
+.ctaCopy { font-size: var(--modal-fs-body); font-weight: 400; color: var(--neosys-color-text-tertiary); flex: 1; min-width: 140px; }
+.ctaPrimary {
+  padding: .62rem 1.35rem;
+  background: var(--neosys-color-accent-primary,#ff6428); border: none; border-radius: 2px;
+  color: #0a0b0b; font-family: var(--neosys-font-family-display); font-size: var(--modal-fs-label); letter-spacing: .12em;
+  cursor: pointer; text-decoration: none; display: inline-flex; align-items: center;
+  transition: opacity .2s, box-shadow .2s; white-space: nowrap;
+}
+.ctaPrimary:hover { opacity: .88; box-shadow: 0 0 20px -4px var(--neosys-color-accent-primary,#ff6428); }
+.ctaGhost {
+  padding: .62rem 1rem;
+  background: none; border: 1px solid rgba(255,255,255,.1); border-radius: 2px;
+  color: var(--neosys-color-text-secondary); font-family: var(--neosys-font-family-display); font-size: var(--modal-fs-label); letter-spacing: .1em;
+  cursor: pointer; transition: border-color .2s, color .2s; white-space: nowrap;
+}
+.ctaGhost:hover { border-color: rgba(255,255,255,.22); color: var(--neosys-color-foreground); }
+
+
+/* --
+   11. SHARED KEYFRAMES
+   -- */
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: none; }
+}
+
+
+/* --
+   12. REDUCED MOTION
+   > Do not remove - required for accessibility.
+   -- */
+
+@media (prefers-reduced-motion: reduce) {
+  .liquidInd, .scanLine, .scanBar, .particle,
+  .floatCard, .pinnedAd, .overview, .modal, .modal_opening, .modal_closing,
+  .panelWrap, .panel_exit, .panel_enter,
+  .stepPane, .step_exit, .step_enter, .calloutBarFill, .exploreArrow,
+  .progressFill
+  { transition: none !important; animation: none !important; }
+  .modal, .modal_opening, .modal_open, .modal_closing { clip-path: none !important; }
+  .modalBody { opacity: 1 !important; animation: none !important; }
+}
+
+
+/* --
+   13. RESPONSIVE BREAKPOINTS
+   > 1200px: narrow left column to 23rem
+   > 1050px: reduce padding, narrow to 21rem
+   >  900px: stack overview + modal vertically
+   >  480px: tighten spacing
+   > SHORT VIEWPORTS: see the max-height tiers below - the walkthrough pane
+     never scrolls, so on short screens the CHROME shrinks, not the type.
+   -- */
+
+/* -- Short-viewport tiers for the Explore modal --
+ * The step pane is paged, never scrolled (the modal's wheel handler calls
+ * preventDefault), so anything that doesn't fit is simply cut off. A 768px-tall
+ * laptop only gives a real browser ~640px of viewport once its chrome is
+ * subtracted, so these tiers reclaim height from padding and decoration in
+ * order of how little they cost the reader - text size is never touched.
+ * > Verify with scratchpad sweep: every module × step must report clipped: 0. */
+
+@media (max-height: 850px) {
+  .modalIntro { padding: 1.1rem 2rem 1rem; }
+  .modalIntroTitle { margin-bottom: .4rem; }
+  .stepStage { padding: .9rem; }
+  .paneIconWrap { margin-bottom: .6rem; }
+  .paneHeadline { margin-bottom: .55rem; }
+  .paneBody { margin-bottom: .7rem; }
+  .modalNav { padding: .7rem 1.25rem; }
+}
+
+@media (max-height: 760px) {
+  /* The step icon is decoration - first thing to go. */
+  .paneIconWrap { display: none; }
+  .modalBar { height: 52px; }
+  .stepCallout { padding: .6rem .9rem; }
+}
+
+@media (max-height: 680px) {
+  /* Last resort: the module blurb repeats what the tab and title already say,
+     so drop it and keep the step's own copy at full size. */
+  .modalIntroDesc { display: none; }
+  .modalIntro { padding: .9rem 2rem .85rem; }
+  .stepStage { padding: .75rem; }
+}
+
+@media (max-width: 1200px) {
+  .modalBody { grid-template-columns: 23rem 1fr; }
+}
+
+@media (max-width: 1050px) {
+  /* Every tier that re-declares the padding shorthand has to re-assert the nav
+     clearance too - the shorthand resets the padding-top longhand above it. */
+  .products { padding: 4rem 2.5rem; padding-top: max(calc(var(--nav-height) + 1rem), 4rem); }
+  .overview { gap: 2.5rem; }
+  .featRow { gap: 1rem; }   /* keep 1rem feature titles on one line */
+  .modalBody { grid-template-columns: 21rem 1fr; }
+}
+
+@media (max-width: 900px) {
+  /* clip again on small screens - the gear overlap is a desktop moment */
+  .products { padding: 3rem 1.5rem; padding-top: max(calc(var(--nav-height) + 1rem), 3rem); overflow: hidden; }
+  .overview { grid-template-columns: 1fr; }
+  .overviewFloats { grid-template-columns: 1fr 1fr; }
+  /* Three equal thirds, label centred in each. The tabs used to keep their
+     desktop intrinsic widths and shrink their type to fit - which left them
+     huddled against the left edge using 176px of a 358px bar (measured at
+     390px), at 12.48px, smaller than the body copy right beneath them. There
+     was never a width problem: at this size the three labels total 348px and
+     still fit a 320px screen. So spread them instead of shrinking them, and
+     size the type ABOVE the body copy, as a section's primary control should
+     be. `flex: 1 1 0` (not `flex: 1`) so the basis is 0 and all three columns
+     come out equal regardless of label length.
+     > 48px min-height + a 96px-wide column at the narrowest phone. */
+  .tabBtn {
+    flex: 1 1 0;
+    padding: .95rem .35rem;
+    font-size: 1.25rem;
+    letter-spacing: .1em;
+    min-height: 48px;
+  }
+  .tabBtn:hover .tabLabel { animation: none; background-image: none; color: var(--neosys-color-tab-text); }
+  /* NOTE: ≤900px the Explore modal renders ExploreModalMobile, not the desktop
+     tree - see ExploreModal in Products.jsx. The reflow rules that used to live
+     here (.modalBody scroll, .stepRail, .modalNav, .modalModuleTab*, …) targeted
+     elements the mobile modal never renders, so they are gone. Mobile modal
+     layout lives in ExploreModalMobile.module.css / MockupPanelMobile.module.css. */
+  .featRow { flex-direction: column; align-items: stretch; }
+  /* Primary section CTA: full-width, 52px. */
+  .exploreBtn {
+    align-self: stretch; justify-content: center;
+    min-height: 52px; width: 100%; font-size: 1rem;
+  }
+  /* Mobile overview is text-only (no mockup/floats - see Products.jsx), so the
+     right column isn't rendered at all; everything lives in the left column. */
+  .overviewDesc { font-size: 1rem; }
+  /* Feature rows: 44px icon tile, centred, with a comfortable row height. */
+  .featItem { min-height: 60px; align-items: center; }
+  .featIcon { width: 44px; height: 44px; }
+  .featIcon svg { width: 21px; height: 21px; }
+  /* HIG legibility bumps */
+  .featBody { font-size: 0.9375rem; }
+}
+
+/* Tablets and phone-landscape: keep the bigger type from the ≤900px block, but
+   stop stretching. Equal thirds is right on a phone, where the row reads as one
+   evenly divided control - but by 768px each third is 240px wide, which pushes
+   the active label ~95px in from the left and breaks its alignment with the
+   section heading and the eyebrow directly beneath it. Above phone-portrait
+   width the desktop's left-aligned intrinsic rhythm reads better, so go back to
+   it. `flex: 0 1 auto` restores the default; the padding is what desktop uses,
+   scaled for the larger mobile type. */
+@media (min-width: 601px) and (max-width: 900px) {
+  .tabBtn { flex: 0 1 auto; padding: .95rem 1.6rem; }
+}
+
+@media (max-width: 480px) {
+  .products { padding: 2rem 1rem; padding-top: max(calc(var(--nav-height) + 1rem), 2rem); }
+  /* No .tabBtn override here any more: the ≤900px rule is equal thirds, so it
+     already fits every width down to 320px (96px per column against a 65px
+     widest label). Shrinking the type again at this tier is what produced the
+     12.48px bar. */
+  .overviewFloats { grid-template-columns: 1fr; }
+}

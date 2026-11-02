@@ -1,0 +1,20 @@
+# robots.txt - served from the doc root at /robots.txt.
+#
+# Nothing here is private: the whole site is one static page with no admin
+# area, no query-string views and no user content, so there is nothing to
+# disallow. An empty Disallow is the explicit "crawl everything" signal -
+# leaving the file out entirely means the same thing, but then crawlers log a
+# 404 on every visit and we get no place to point them at the sitemap.
+#
+# public/ is copied verbatim into dist/ by Vite, and .htaccess's SPA fallback
+# only rewrites to index.html when the request does NOT match a real file
+# (RewriteCond %{REQUEST_FILENAME} !-f), so this is served as itself.
+#
+# The Sitemap URL is a token, filled from COMPANY.siteUrl in
+# src/data/siteData.js when vite.config.js builds dist/ (and when the dev
+# server serves this file). Change the domain there, not here.
+
+User-agent: *
+Disallow:
+
+Sitemap: %NEOSYS_SITE_URL%/sitemap.xml

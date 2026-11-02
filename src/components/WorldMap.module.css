@@ -1,0 +1,478 @@
+.offices {
+  padding: 6rem 4rem;
+  /* Clear the fixed navbar - see --nav-height in globals.css. */
+  padding-top: max(calc(var(--nav-height) + 1rem), 6rem);
+  background: var(--neosys-color-background);
+  color: var(--neosys-color-foreground);
+
+  /* Brand orange as TEXT, kept as its own token so the fill/border/glow uses can
+     stay on the pure accent independently. Straight #ff6428 measures 6.13:1 on
+     the dark card, which passes. (Under the dropped light theme it measured only
+     2.30:1 and this token was overridden to a color-mix; removed 2026-07-31.) */
+  --wm-accent-text: var(--neosys-color-accent-primary);
+}
+
+/* Heading on the left, the HQ's own contact details on the right - the section
+   is the site's "Contact" target, so it should not be reachable-by-hover only. */
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 3rem;
+  flex-wrap: wrap;
+}
+
+/* The orange spine is the same device the open drawer folder uses: one accent
+   edge marking the thing you act on. */
+.direct {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding-left: 1rem;
+  border-left: 2px solid var(--neosys-color-accent-primary);
+}
+.directLabel {
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--wm-accent-text);
+  margin-bottom: 0.35rem;
+}
+.directLink {
+  font-size: 1rem;
+  color: var(--neosys-color-foreground);
+  text-decoration: none;
+  width: fit-content;
+  border-bottom: 1px solid transparent;
+  transition: color 0.18s ease, border-color 0.18s ease;
+}
+.directLink:hover,
+.directLink:focus-visible {
+  color: var(--neosys-color-accent-primary);
+  border-bottom-color: currentColor;
+}
+.directNote {
+  margin-top: 0.45rem;
+  font-size: 0.75rem;
+  color: var(--neosys-color-text-secondary);
+}
+
+/* Owns the fly-to variables (--zoom / --ox / --oy, set by WorldMap.jsx) so the
+   stipple, the pin layer and every pin read the same numbers. */
+.mapWrap {
+  position: relative;
+  width: 100%;
+  max-width: 68.75rem; /* rem: scales with large-screen root steps */
+  margin: 2.5rem auto 0;
+  aspect-ratio: 360 / 139;         /* MUST match VIEW_W / VIEW_H */
+
+  /* Fallback only - WorldMap.jsx sets --fly per direction (see FLY_IN/FLY_OUT
+     there): flying in is the show, flying out is just a reset. */
+  --fly: 1100ms;
+  --fly-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/* Clips the zoomed stipple to the map box. Deliberately does NOT contain the
+   pin layer - hover cards need to overhang the map edge. */
+.mapClip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* Stipple continents. `color` drives the dot stroke via currentColor.
+   Scaling about the selected pin (--ox/--oy) rather than the centre makes that
+   pin the fixed point of the zoom - see the note in WorldMap.jsx. */
+.map,
+.pins {
+  transform-origin: var(--ox, 50%) var(--oy, 50%);
+  transform: scale(var(--zoom, 1));
+  transition: transform var(--fly) var(--fly-ease);
+}
+
+.map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--neosys-color-text-tertiary);
+}
+
+/* The stipple is one <path> of zero-length subpaths; the round cap on each is
+   what draws the dot, so this strokes rather than fills. Dividing the width by
+   the zoom holds every dot at its on-screen size, so flying in spreads the grid
+   apart instead of inflating it - the instrument read, not an optical zoom. */
+.dots {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: calc(var(--dot-w) / var(--zoom, 1));
+  transition: stroke-width var(--fly) var(--fly-ease);
+}
+
+.pins {
+  position: absolute;
+  inset: 0;
+}
+
+/* Zero-size anchor point; children overflow it. The counter-scale undoes the
+   zoom applied to .pins, so pins, reticles and cards keep their true size while
+   the map behind them expands. */
+.pinWrap {
+  position: absolute;
+  width: 0;
+  height: 0;
+  transform: scale(calc(1 / var(--zoom, 1)));
+  transition: transform var(--fly) var(--fly-ease);
+}
+
+.pin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%);
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.pinDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--neosys-color-accent-primary);
+  box-shadow: 0 0 0 3px rgba(255, 100, 40, 0.22), 0 0 12px 2px rgba(255, 100, 40, 0.5);
+  position: relative;
+  z-index: 1;
+  transition: transform 0.18s ease, opacity var(--fly) var(--fly-ease);
+}
+.pin[data-active] .pinDot {
+  transform: scale(1.25);
+}
+/* Everything that isn't the target goes out while the map is flown in.
+   Not just taste: .pins is deliberately unclipped (hover cards overhang the map
+   edge), so at 2x a dimmed pin can be carried clean off the map - measured at
+   1440px, hovering Singapore threw London up beside the headline and New York
+   past the left edge of the viewport, both glowing over empty background. Fading
+   them out removes the artifact and reads as the instrument locking on. The
+   target pin can't escape: it's the zoom's fixed point. */
+.pinWrap[data-dim] .pinDot {
+  opacity: 0;
+}
+.pin:focus-visible {
+  outline: 2px solid var(--neosys-color-accent-primary);
+  outline-offset: 3px;
+  border-radius: 50%;
+}
+
+/* Slow pulse ring. */
+.pinPulse {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid var(--neosys-color-accent-primary);
+  animation: worldPinPulse 2.6s ease-out infinite;
+}
+@keyframes worldPinPulse {
+  0%   { transform: scale(1); opacity: 0.6; }
+  70%  { transform: scale(3.2); opacity: 0; }
+  100% { transform: scale(3.2); opacity: 0; }
+}
+.pinWrap[data-dim] .pinPulse {
+  animation: none;
+  opacity: 0;
+}
+
+/* Targeting reticle on the office being flown to. */
+.reticle {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 54px;
+  height: 54px;
+  margin: -27px 0 0 -27px;
+  border: 1px solid var(--neosys-color-accent-primary);
+  border-radius: 50%;
+  opacity: 0;
+  transform: scale(0.55);
+  transition: opacity 0.4s ease, transform var(--fly) var(--fly-ease);
+  pointer-events: none;
+}
+.pinWrap[data-active] .reticle {
+  opacity: 0.75;
+  transform: scale(1);
+}
+
+/* Hover card - positioned relative to the zero-size pin anchor. */
+.card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 5;
+  width: max-content;
+  max-width: 18rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 1.1rem 1.2rem;
+  background: var(--neosys-color-background-elevated);
+  border: 1px solid var(--neosys-color-border-strong);
+  border-radius: 4px;
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.7);
+  pointer-events: auto;
+}
+.card[data-aligny='above'] { transform: translate(var(--tx, -50%), calc(-100% - 16px)); }
+.card[data-aligny='below'] { transform: translate(var(--tx, -50%), 16px); }
+.card[data-alignx='center'] { --tx: -50%; }
+.card[data-alignx='left']   { --tx: -12px; }
+.card[data-alignx='right']  { --tx: calc(-100% + 12px); }
+
+/* Invisible hover bridge over the dead-zone between the pin button's edge and
+   the card (card sits 16px from the anchor, the button reaches 11px), so a slow
+   mouse crossing pin > card doesn't fire pointerleave and unmount the card.
+   Kept short (8px) so it never covers the button itself and block its clicks. */
+.card::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 8px;
+}
+.card[data-aligny='above']::after { top: 100%; }
+.card[data-aligny='below']::after { bottom: 100%; }
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  --neosys-flag-width: 1.25rem;
+  margin-bottom: 0.5rem;
+  flex-wrap: wrap;
+}
+.cardCity { font-weight: 500; }
+/* 0.58rem was 9.3px - smaller than anything else on the page. Bigger, and on
+   --wm-accent-text rather than the raw accent. */
+.cardRole {
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--wm-accent-text);
+  border: 1px solid var(--neosys-color-border-strong);
+  border-radius: 2px;
+  padding: 0.1rem 0.4rem;
+}
+.cardAddress {
+  font-style: normal;
+  display: flex;
+  flex-direction: column;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--neosys-color-text-secondary);
+  margin: 0.2rem 0 0.5rem;
+}
+.cardLink {
+  font-size: 0.82rem;
+  color: var(--neosys-color-foreground);
+  text-decoration: none;
+  width: fit-content;
+}
+.cardLink:hover { color: var(--neosys-color-accent-primary); }
+
+/* -- Mobile office drawer --
+   A stack of folders. Hidden on desktop, where the pin hover cards carry this
+   content. Colour appears on exactly one folder - the open one - so the accent
+   still means something rather than decorating five rows at once. */
+.drawer {
+  list-style: none;
+  display: none;
+  /* 68.75rem matched the map, but the drawer is a LIST: at 768px that stranded
+     each role label ~600px from its city with nothing in between. Cap it at a
+     readable measure and centre it under the map. */
+  max-width: 34rem;
+  margin: 2.5rem auto 0;
+}
+.folder {
+  background: var(--neosys-color-background-raised);
+  border: 1px solid var(--neosys-color-border-subtle);
+  /* Transparent by default so opening a folder colours the spine without
+     shifting the row's contents sideways. */
+  border-left: 3px solid transparent;
+  border-radius: 2px;
+  margin-top: -1px;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+.folder[data-open] {
+  background: var(--neosys-color-background-elevated);
+  border-color: var(--neosys-color-border-strong);
+  border-left-color: var(--neosys-color-accent-primary);
+  position: relative;
+  z-index: 1;
+}
+.folderTab {
+  width: 100%;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  --neosys-flag-width: 1.25rem;
+  padding: 0.75rem 1rem;
+  background: none;
+  border: none;
+  border-radius: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.folderCity { font-weight: 500; }
+/* Was 9.3px on --text-tertiary: 3.45:1 dark, 2.01:1 light - both under AA, on
+   the one word that says what each office IS. Up a size, onto secondary. */
+.folderRole {
+  margin-left: auto;
+  font-size: 0.74rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--neosys-color-text-secondary);
+  transition: color 0.18s ease;
+}
+.folder[data-open] .folderRole { color: var(--wm-accent-text); }
+
+/* Disclosure affordance - without it the closed rows read as a static list. */
+.folderChevron {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  color: var(--neosys-color-text-tertiary);
+  transition: transform 0.22s ease, color 0.18s ease;
+}
+.folder[data-open] .folderChevron {
+  transform: rotate(90deg);
+  color: var(--neosys-color-accent-primary);
+}
+
+.folderBody {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0 1rem 1rem;
+}
+/* `hidden` must win over the display above, or collapsed folders stay open. */
+.folderBody[hidden] { display: none; }
+
+.folderAddress {
+  font-style: normal;
+  display: flex;
+  flex-direction: column;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--neosys-color-text-secondary);
+  margin: 0 0 0.9rem;
+}
+
+/* The two things you can DO with an office, as a pair of controls. Bare text
+   links looked identical to the address they sat under, and their 44px tap
+   targets were invisible - so the panel's spacing read as accidental gaps. */
+.folderActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.folderLink {
+  flex: 1 1 auto;
+  font-size: 0.875rem;
+  color: var(--neosys-color-foreground);
+  text-decoration: none;
+  border: 1px solid var(--neosys-color-border-strong);
+  border-radius: 2px;
+  padding: 0 0.85rem;
+  /* HIG tap target for the tel:/mailto: links. */
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease;
+}
+.folderLink:hover,
+.folderLink:focus-visible {
+  color: var(--neosys-color-accent-primary);
+  border-color: var(--neosys-color-accent-primary);
+  background: rgba(255, 100, 40, 0.06);
+}
+
+@media (max-width: 900px) {
+  .offices { padding: 4rem 1.5rem; padding-top: max(calc(var(--nav-height) + 1rem), 4rem); }
+
+  /* 11px is the mobile label floor (deep-dive/10 §4.3); the base 0.68rem
+     rendered at 10.9px on every phone. Set here rather than in the 380px block
+     so it covers all of mobile, not just the narrowest case. */
+  .folderRole { font-size: 11px; }
+  /* The drawer's first folder is this same office, one screenful below - on a
+     phone the block would just be the HQ's details printed twice. */
+  .direct { display: none; }
+  /* Touch: the pins sit as close as ~20px apart on a phone-width map, so 44px
+     hit areas would overlap and mis-fire - and the hover cards would clip on a
+     ~330px map anyway. The drawer below is the designed touch UI (same data),
+     so the map itself goes fully decorative here; tapping a folder is what
+     flies it to that office. */
+  .pins { pointer-events: none; }
+  .pin { display: none; }
+  /* The drawer now sets `active` on touch, so the pin's hover card would render
+     here too - over the heading, on a map far too narrow to hold it. The open
+     folder is what carries this content on mobile. */
+  .card { display: none; }
+  .drawer { display: block; }
+  /* Keep the location markers visible as plain dots (non-interactive). */
+  .pinWrap::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform: translate(-50%, -50%);
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--neosys-color-accent-primary);
+    box-shadow: 0 0 0 2px rgba(255, 100, 40, 0.22), 0 0 10px 2px rgba(255, 100, 40, 0.45);
+    transition: opacity var(--fly) var(--fly-ease);
+  }
+  /* Same escape problem as the desktop pins, and worse on a 342px map: the
+     off-target markers ended up above the map and past both screen edges. */
+  .pinWrap[data-dim]::before { opacity: 0; }
+  .reticle { width: 38px; height: 38px; margin: -19px 0 0 -19px; }
+}
+
+/* Smallest phones: HEADQUARTERS + chevron crowd the row enough to wrap "Dubai,
+   UAE" onto two lines. Buy the width back from padding and tracking rather than
+   from the type size - the label's legibility is the thing being protected. */
+@media (max-width: 380px) {
+  .folderTab {
+    gap: 0.5rem;
+    padding: 0.75rem 0.75rem;
+  }
+  /* Tighter tracking only at this width, to keep "Headquarters" on one line
+     beside a long city name. The 11px floor is set for all of mobile in the
+     900px block above. */
+  .folderRole { letter-spacing: 0.08em; }
+  .folderBody { padding: 0 0.75rem 1rem; }
+}
+
+/* The fly-to is motion for its own sake as far as a motion-sensitive user is
+   concerned: keep the state change, drop the travel. */
+@media (prefers-reduced-motion: reduce) {
+  .map,
+  .pins,
+  .pinWrap,
+  .dots,
+  .reticle,
+  .pinDot,
+  .folderChevron,
+  .pinWrap::before {
+    transition: none;
+  }
+  .pinPulse { animation: none; opacity: 0; }
+}

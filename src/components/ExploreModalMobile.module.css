@@ -1,0 +1,414 @@
+/* --
+   ExploreModalMobile - the ≤900px Explore walkthrough.
+
+   THE RULE: this file owns a height budget. Every zone is `flex: 0 0 auto`
+   except .mStepBody, which is `flex: 1 1 auto; min-height: 0` and therefore
+   absorbs all slack. Nothing here may scroll except .mStepBody once the user
+   has tapped MORE. If you add a zone, subtract its height from the budget in
+   docs/superpowers/plans/2026-07-28-explore-modal-mobile.md.
+
+   Colour tokens are the dark set re-pinned by .modal in Products.module.css -
+   the walkthrough runs its own slightly-darker panel palette. Don't hard-code
+   colours here; change them at the .modal re-pin so both stay in step.
+   -- */
+
+.mRoot {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;              /* the whole point - the screen never scrolls */
+  background: #0a0b0b;
+}
+
+/* -- App bar -- 56px -- */
+.mBar {
+  flex: 0 0 56px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 4px;
+  padding-top: env(safe-area-inset-top);
+  height: calc(56px + env(safe-area-inset-top));
+  flex-basis: calc(56px + env(safe-area-inset-top));
+  border-bottom: 1px solid var(--neosys-color-border-subtle);
+}
+.mIconBtn {
+  flex: 0 0 48px;
+  width: 48px; height: 48px;
+  display: flex; align-items: center; justify-content: center;
+  background: none; border: 0; border-radius: 4px;
+  color: var(--neosys-color-foreground);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.mBarTitle {
+  flex: 1; min-width: 0;
+  display: flex; flex-direction: column; gap: 1px;
+  padding-left: 4px;
+}
+/* line-height must clear Bebas Neue's descender: this box is overflow:hidden
+   for the horizontal ellipsis, so a line-height of 1 clips the 'g' in
+   "Accounting & Finance" vertically as well. */
+.mBarName {
+  font-family: var(--neosys-font-family-display);
+  font-size: 1.1875rem; line-height: 1.2; letter-spacing: .04em;
+  color: var(--neosys-color-foreground);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.mBarEyebrow {
+  font-family: var(--neosys-font-family-display);
+  font-size: .625rem; line-height: 1; letter-spacing: .2em;
+  color: var(--neosys-color-text-tertiary);
+}
+.mBarAction {
+  flex: 0 0 auto;
+  height: 48px; min-width: 64px; padding: 0 12px;
+  background: none; border: 0; border-radius: 4px;
+  cursor: pointer;
+  font-family: var(--neosys-font-family-display);
+  font-size: .875rem; letter-spacing: .16em;
+  color: var(--neosys-color-accent-primary, #ff6428);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* -- Module tabs -- 48px -- */
+.mTabs {
+  flex: 0 0 48px;
+  display: flex;
+  position: relative;
+  border-bottom: 1px solid var(--neosys-color-border-subtle);
+}
+.mTab {
+  flex: 1; min-width: 0; height: 48px;
+  background: none; border: 0; cursor: pointer;
+  font-family: var(--neosys-font-family-display);
+  font-size: .875rem; letter-spacing: .18em;
+  color: var(--neosys-color-text-tertiary);
+  transition: color .2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.mTabOn { color: var(--neosys-color-accent-primary, #ff6428); }
+.mTabInd {
+  position: absolute; bottom: 0; height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--neosys-color-accent-primary, #ff6428);
+  transition: left .28s cubic-bezier(.2,0,0,1), width .28s cubic-bezier(.2,0,0,1);
+}
+
+/* -- Progress -- 36px -- */
+.mProgress {
+  flex: 0 0 36px;
+  display: flex; align-items: center; gap: 12px;
+  padding: 0 16px;
+}
+.mProgressTrack {
+  flex: 1; min-width: 0; height: 4px; border-radius: 2px;
+  background: rgba(255,255,255,.1); overflow: hidden;
+}
+.mProgressFill {
+  height: 100%; border-radius: 2px;
+  background: var(--neosys-color-accent-primary, #ff6428);
+  transition: width .4s cubic-bezier(.2,0,0,1);
+}
+.mCounter {
+  flex: 0 0 auto;
+  font-family: var(--neosys-font-family-display);
+  font-size: .8125rem; letter-spacing: .14em;
+  color: var(--neosys-color-text-secondary);
+  white-space: nowrap;
+}
+
+/* -- Step screen -- flex: 1, no scroll -- */
+.mStep {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 16px 16px;
+  padding-left: calc(16px + env(safe-area-inset-left));
+  padding-right: calc(16px + env(safe-area-inset-right));
+  overflow: hidden;
+  touch-action: pan-y;   /* let the browser keep vertical scrolling */
+  transition: transform .3s cubic-bezier(.2,0,0,1), opacity .2s ease;
+}
+.mStepHead {
+  flex: 0 0 auto;
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 12px;
+}
+.mStepIcon {
+  flex: 0 0 38px; width: 38px; height: 38px;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--neosys-color-accent-primary, #ff6428);
+  border-radius: 4px;
+}
+.mStepNum {
+  font-family: var(--neosys-font-family-display);
+  font-size: .8125rem; letter-spacing: .2em;
+  color: var(--neosys-color-accent-primary, #ff6428);
+}
+.mStepTitle {
+  flex: 0 0 auto;
+  margin: 0 0 10px;
+  font-family: var(--neosys-font-family-display);
+  font-size: 1.8125rem; line-height: .98; letter-spacing: .012em;
+  color: var(--neosys-color-foreground);
+  text-wrap: pretty;
+}
+
+/* The ONLY flexible zone. min-height:0 is required or flexbox refuses to
+   shrink it below its content height and the screen scrolls.
+   The BOX is the flex item; the <p> inside is a plain block. That split is
+   what lets JS read the available height without its own output feeding back
+   in - see the measure effect in ExploreModalMobile.jsx. */
+.mStepBodyBox {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 2rem), transparent 100%);
+          mask-image: linear-gradient(180deg, #000 calc(100% - 2rem), transparent 100%);
+}
+.mStepBody {
+  margin: 0;
+  font-size: .9375rem; line-height: 1.55; font-weight: 300;
+  color: var(--neosys-color-text-secondary);
+  text-wrap: pretty;
+}
+/* Fits entirely - drop the fade so short paragraphs don't look cut off. */
+.mBodyFull { -webkit-mask-image: none; mask-image: none; }
+/* Not even one full line fits: show nothing rather than a sliced half-line,
+   which reads as a rendering artifact. MORE is still offered. */
+.mBodyStarved { display: none; }
+
+/* READING MODE - the panel yields its height to the paragraph.
+   Without this, MORE is a dead control on a short phone: the box is
+   `flex: 1 1 auto` in a column with no slack left, so it stays 0px tall
+   however it is styled, and tapping MORE reveals nothing. The panel is the
+   only zone big enough to give, and this is exactly the moment the user has
+   said they want prose over the mockup. LESS puts it straight back. */
+.mStepReading .mPanel { display: none; }
+.mStepReading .mStepBodyBox {
+  min-height: 4.5rem;
+  overflow-y: auto;              /* the one element allowed to scroll */
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Costs 32px of layout height but keeps a 44px touch target via hit slop
+   (the ::after below). The height budget is tight enough on a 640px phone
+   that a full 44px row here is the difference between one visible line of
+   body copy and none - but the tap target itself is not negotiable. The slop
+   overhangs .mCallout, which is not interactive, so it steals no taps. */
+.mMore {
+  flex: 0 0 32px;
+  height: 32px; min-width: 64px;
+  position: relative;
+  align-self: flex-start;
+  padding: 0 2px; text-align: left;
+  background: none; border: 0; cursor: pointer;
+  font-family: var(--neosys-font-family-display);
+  font-size: .8125rem; letter-spacing: .16em;
+  color: var(--neosys-color-accent-primary, #ff6428);
+  -webkit-tap-highlight-color: transparent;
+}
+.mMore::after {
+  content: '';
+  position: absolute;
+  inset: -6px -12px;              /* 32 + 6 + 6 = 44px tall hit area */
+}
+
+.mCallout {
+  flex: 0 0 auto;
+  display: flex; align-items: center; gap: 12px;
+  margin: 12px 0 4px;
+  padding: 10px 0 10px 12px;
+  border-left: 3px solid var(--neosys-color-accent-primary, #ff6428);
+}
+.mCalloutVal {
+  flex: 0 0 auto;
+  font-family: var(--neosys-font-family-display);
+  font-size: 1.75rem; line-height: 1; letter-spacing: .02em;
+  color: var(--neosys-color-accent-primary, #ff6428);
+}
+.mCalloutLbl {
+  font-family: var(--neosys-font-family-display);
+  font-size: .6875rem; line-height: 1.25; letter-spacing: .16em;
+  color: var(--neosys-color-text-tertiary);
+}
+
+/* Sized so the tallest CHART/WORKFLOW content (five bars, or four pipeline
+   stages) clears the panel's chrome and sub-tabs without an internal scroll.
+   Nine bars - finance step 06 - still scrolls; that one is unwinnable on a
+   phone, which is what the .pScroll fade is for. */
+.mPanel {
+  flex: 0 0 clamp(140px, 28vh, 240px);
+  min-height: 0;
+  margin-top: 12px;
+}
+
+/* -- ABOUT disclosure (step 1 only) -- */
+.mAbout {
+  flex: 0 0 auto;
+  margin-top: 12px;
+  border: 1px solid var(--neosys-color-border-subtle);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.mAboutBtn {
+  width: 100%; height: 48px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 0 12px;
+  background: rgba(255,255,255,.02); border: 0;
+  cursor: pointer;
+  font-family: var(--neosys-font-family-display);
+  font-size: .75rem; letter-spacing: .18em;
+  color: var(--neosys-color-text-secondary);
+  -webkit-tap-highlight-color: transparent;
+}
+.mAboutChevron { font-size: .9375rem; color: var(--neosys-color-accent-primary, #ff6428); }
+.mAboutText {
+  margin: 0; padding: 0 12px 14px;
+  font-size: .84375rem; line-height: 1.55; font-weight: 300;
+  color: rgba(240,237,230,.5);
+  text-wrap: pretty;
+}
+/* Open, the intro is what the reader asked for - it gets the flexible
+   height and the panel and body copy stand down, same trade as MORE. */
+.mStepAboutOpen .mAbout {
+  flex: 1 1 auto; min-height: 0;
+  display: flex; flex-direction: column;
+}
+.mStepAboutOpen .mAboutText { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.mStepAboutOpen .mStepBodyBox,
+.mStepAboutOpen .mMore,
+.mStepAboutOpen .mPanel { display: none; }
+
+/* -- Collapsed panel -- */
+/* When a screen cannot fit the panel and even one line of copy at once, the
+   panel stands down to this disclosure and hands back its ~166px - the
+   substance of a walkthrough step is its words. The trigger is measured in
+   JS, not a viewport query: a step is starved by height on a 640px phone and
+   by width at 320px (four-line headline), and no media query sees both.
+   The single width breakpoint is still (max-width: 900px). */
+.mPanelToggle { display: none; }   /* not collapsed: the panel is shown */
+
+.mStepPanelCollapsed .mPanelToggle {
+  flex: 0 0 44px;
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 12px; padding: 0 12px;
+  background: #0d0d0d;
+  border: 1px dashed var(--neosys-color-border-strong);
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: var(--neosys-font-family-display);
+  font-size: .75rem; letter-spacing: .16em;
+  color: var(--neosys-color-text-secondary);
+  -webkit-tap-highlight-color: transparent;
+}
+.mPanelToggleIcon { color: var(--neosys-color-accent-primary, #ff6428); }
+
+.mStepPanelCollapsed .mPanel { display: none; }
+/* Disclosure open: the panel comes back and the copy stands down. With the
+   body gone the panel becomes the flexible zone - at its fixed clamp height
+   it would overflow, since the copy it replaced was shorter than the clamp. */
+.mStepPanelCollapsed.mStepPanelOpen .mPanel {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.mStepPanelCollapsed.mStepPanelOpen .mStepBodyBox,
+.mStepPanelCollapsed.mStepPanelOpen .mMore { display: none; }
+
+/* -- Overflow safety net -- */
+/* Set by JS only when the step STILL overflows after the panel has stood down
+   - i.e. the fixed chrome alone exceeds the screen, which nothing above can
+   redistribute away. It happens at 320px, where a four-line headline plus the
+   head/callout/MORE/nav rows outgrow a 568px viewport on their own.
+
+   Without this the surplus is not merely cramped, it is GONE: .mStep is
+   `overflow: hidden`, so the bottom 88–117px of the step sat outside the box
+   with no way to reach it. The portrait no-scroll guarantee is worth a lot, but
+   not more than the content - so when the budget is genuinely blown we make the
+   same trade the landscape block below already makes, for the same reason.
+
+   Not a media query: the trigger is width-driven (headline wrapping) AND
+   height-driven, and no single query sees both. */
+.mStepOverflowing {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+/* -- Docked action bar -- 72px -- */
+.mNav {
+  flex: 0 0 auto;
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 16px;
+  padding-left: calc(16px + env(safe-area-inset-left));
+  padding-right: calc(16px + env(safe-area-inset-right));
+  padding-bottom: calc(10px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--neosys-color-border-subtle);
+  background: #0a0b0b;
+}
+.mNavPrev {
+  flex: 0 0 48px; width: 48px; height: 52px;
+  display: flex; align-items: center; justify-content: center;
+  background: none;
+  border: 1px solid var(--neosys-color-border-strong);
+  border-radius: 4px;
+  color: var(--neosys-color-foreground);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.mNavPrev:disabled { opacity: .32; cursor: default; }
+.mNavNext {
+  flex: 1; min-width: 0; height: 52px;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  background: var(--neosys-color-accent-primary, #ff6428);
+  border: 0; border-radius: 4px;
+  color: #0d0e12;
+  cursor: pointer;
+  font-family: var(--neosys-font-family-display);
+  font-size: 1.0625rem; letter-spacing: .14em;
+  white-space: nowrap; overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* -- Landscape phone -- ≤500px -- */
+/* The one viewport where "one step = one screen" cannot hold. At 844×390 the
+   chrome alone is 212px of 390 - leaving ~178px for a headline, a callout and
+   a panel. Collapsing the panel is not enough; the callout ends up sliced in
+   half and the disclosures fall off the bottom.
+   So landscape gets two things: tighter chrome, and an explicit scroll. A
+   scroll the user can act on beats content quietly clipped out of reach, and
+   it is contained here - portrait keeps the no-scroll guarantee. */
+@media (max-height: 500px) {
+  .mBar {
+    height: calc(44px + env(safe-area-inset-top));
+    flex-basis: calc(44px + env(safe-area-inset-top));
+  }
+  .mIconBtn { height: 44px; }
+  .mBarAction { height: 44px; }
+  .mBarName { font-size: 1.0625rem; }
+  .mTabs { flex: 0 0 44px; }
+  .mTab { height: 44px; }
+  .mProgress { flex: 0 0 28px; }
+  .mNav {
+    padding-top: 6px;
+    padding-bottom: calc(6px + env(safe-area-inset-bottom));
+  }
+  .mNavPrev, .mNavNext { height: 44px; }
+
+  .mStep {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+  /* Nothing may fight the step screen's own scroll while it owns one. */
+  .mStepBodyBox { overflow: hidden; }
+  .mStepReading .mStepBodyBox { overflow: visible; min-height: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mTabInd, .mProgressFill, .mStep { transition: none; }
+}

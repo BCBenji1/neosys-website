@@ -1,0 +1,116 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# NEOSYS marketing site - Apache configuration
+#
+# This file lives in the site's document root (next to index.html).
+# It requires the vhost/directory to have:  AllowOverride All
+# (see README-DEPLOY.md, step 4).
+#
+# Every block is wrapped in <IfModule> so a missing optional module degrades
+# gracefully instead of causing a 500 error. mod_rewrite and mod_headers are
+# standard on virtually every Apache install.
+# ═══════════════════════════════════════════════════════════════════════════
+
+
+# ── Security: never list directory contents ─────────────────────────────────
+Options -Indexes
+
+# ── Security: block access to any dotfile (.htaccess, .git, .env, …) ────────
+<FilesMatch "^\.">
+  Require all denied
+</FilesMatch>
+
+
+# ── 404s: real ones ─────────────────────────────────────────────────────────
+# There used to be an SPA fallback here - every unknown path was rewritten to
+# index.html and served with HTTP 200. That is the right config for an app with
+# client-side ROUTES. This site has none: no router, one page, anchor links
+# only, and anchors never reach the server. So the fallback did nothing useful
+# and one thing actively harmful - it turned every typo, every dead inbound
+# link and every scanner probe into a "soft 404": a 200 OK carrying the whole
+# homepage. Search engines index those as duplicate pages of the homepage, and
+# a monitoring tool can never tell a broken link from a working one.
+# 2026-09-19 audit §2.5.
+#
+# If a router is ever added, put the rewrite back - but then the routes it
+# serves must be real, and this ErrorDocument stays for everything else.
+ErrorDocument 404 /404.html
+
+
+# ── Security headers ─────────────────────────────────────────────────────────
+<IfModule mod_headers.c>
+  # Stop browsers from MIME-sniffing responses into executable types
+  Header always set X-Content-Type-Options "nosniff"
+  # Site must never be embedded in an iframe (also enforced by CSP below)
+  Header always set X-Frame-Options "DENY"
+  # Send only the origin when navigating away to other sites
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  # This site uses none of these browser features - deny them outright
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+
+  # Content-Security-Policy, tailored to exactly what this site loads:
+  #   • its own JS/CSS bundles ('self')
+  #   • NO inline scripts. index.html carries a JSON-LD structured-data block,
+  #     but that needs no hash and must not be given one. A <script> whose type
+  #     is not a JavaScript MIME type is a DATA BLOCK: the HTML spec's "prepare
+  #     the script element" algorithm bails out as soon as it fails to resolve a
+  #     classic/module/importmap type - which is BEFORE the step that consults
+  #     Content-Security-Policy. The element is never prepared for execution, so
+  #     script-src never evaluates it.
+  #     Verified, not assumed (2026-09-19): dist/ was served with this exact
+  #     header carrying (a) a deliberately wrong hash, (b) the correct hash and
+  #     (c) no hash at all. All three parsed the @graph identically and fired
+  #     zero securitypolicyviolation events.
+  #     A 'sha256-...' used to sit in script-src for that block and had gone
+  #     stale - it was the LF digest of a head that builds on Windows emit as
+  #     CRLF. It whitelisted nothing, so nothing was broken, but it read like a
+  #     live coupling and invited a recompute ritual that accomplishes nothing.
+  #     Removed 2026-09-19; script-src is plain 'self', which is strictly tighter.
+  #   • If a REAL inline script is ever added (actual executable JS) it genuinely
+  #     does need a 'sha256-...' here or the browser WILL block it. Compute it
+  #     from dist/ after a build, never from the source file:
+  #       npm run build
+  #       node -e "const s=require('fs').readFileSync('dist/index.html','utf8').match(/<script>([\s\S]*?)<\/script>/)[1];console.log('sha256-'+require('crypto').createHash('sha256').update(s).digest('base64'))"
+  #     .gitattributes pins index.html to LF so that digest is identical on every
+  #     machine; without it Windows and CI disagree in exactly the way above.
+  #     (The last genuine one was the theme anti-flash snippet, hashed here until
+  #     light mode was dropped on 2026-07-31.)
+  #   • self-hosted fonts (woff2 bundled with the site - served from 'self')
+  #   • inline style attributes (React sets these) and data: images (CSS SVGs)
+  #   • EmailJS API (api.emailjs.com) - the Request Demo / Contact Sales form
+  #     POSTs the enquiry there; connect-src must allow it or the send is blocked.
+  # Everything else - frames, plugins, form posts to other origins - is denied.
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.emailjs.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+
+  # HSTS - forces HTTPS for a year. UNCOMMENT ONLY after confirming the site
+  # is reachable over HTTPS with a valid certificate (see README-DEPLOY.md).
+  # Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+</IfModule>
+
+
+# ── Caching ──────────────────────────────────────────────────────────────────
+# Vite fingerprints every asset filename (index-B1Lh1_Yr.js etc.), so assets
+# can be cached forever - a new deploy produces new filenames. index.html must
+# always be revalidated so visitors pick up new deploys immediately.
+<IfModule mod_headers.c>
+  <FilesMatch "\.(js|mjs|css|woff2?|ttf|svg|png|jpe?g|webp|avif|gif|ico)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
+
+
+# ── Compression ──────────────────────────────────────────────────────────────
+# Brotli when available, gzip otherwise. Only text formats - images/fonts are
+# already compressed.
+<IfModule mod_brotli.c>
+  AddOutputFilterByType BROTLI_COMPRESS text/html text/css text/plain application/javascript application/json image/svg+xml
+</IfModule>
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain application/javascript application/json image/svg+xml
+</IfModule>
+
+
+# ── Correct charset for text responses ───────────────────────────────────────
+AddDefaultCharset utf-8

@@ -1,0 +1,24 @@
+{
+  "name": "NEOSYS: ERP for Advertising Agencies",
+  "short_name": "NEOSYS",
+  "description": "Media buying & selling, job costing and finance in one connected platform, built for advertising agencies.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "browser",
+  "background_color": "#0a0b0b",
+  "theme_color": "#0a0b0b",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

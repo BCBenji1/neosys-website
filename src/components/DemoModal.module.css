@@ -1,0 +1,666 @@
+/* DemoModal.module.css
+ * --
+ * Design tokens:
+ *   bg:      #0d0d0d   card:   #101414   accent: #ff6428
+ *   text:    #f2f0eb   muted:  #6b6b60
+ *   font-h:  --neosys-font-family-display (Bebas Neue)
+ *   font-b:  --neosys-font-family-body    (DM Sans)
+ *
+ * This file used to ask for 'Space Mono', which index.html never loads - so
+ * every rule below fell through to whatever monospace the OS picked. Roles now
+ * map to the same tokens the rest of the site uses: display for the wordmark
+ * and headings, body for eyebrows, field labels and buttons.
+ */
+
+/* -- Overlay -- */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(10, 11, 11, 0.72);
+  backdrop-filter: blur(14px) saturate(0.7);
+  -webkit-backdrop-filter: blur(14px) saturate(0.7);
+  opacity: 0;
+  /* A fully transparent full-screen layer at z-index 900 still swallows clicks,
+     and its handler closes the modal. Only the visible state accepts pointers,
+     so a fading-in/out overlay can never eat a click meant for the page. */
+  pointer-events: none;
+  transition: opacity 0.32s ease, backdrop-filter 0.32s ease;
+}
+@media (prefers-reduced-motion: reduce) { .overlay { transition: none } }
+
+.overlayVisible { opacity: 1; pointer-events: auto }
+
+/* -- Modal card -- */
+
+.modal {
+  position: relative;
+  display: grid;
+  grid-template-columns: 17.5rem 1fr;
+  width: 100%;
+  max-width: 57.5rem; /* rem: scales with large-screen root steps */
+  max-height: calc(100vh - 40px);
+  overflow: hidden;
+  background: #101414;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 3px;
+  box-shadow:
+    /* Tight contact shadow - anchors the edge */
+    0 1px 2px rgba(0, 0, 0, 0.28),
+    /* Soft ambient layers, each larger & fainter, blended so there are no
+       hard steps between them (this is what kills the visible banding) */
+    0 2px 6px rgba(0, 0, 0, 0.22),
+    0 6px 16px rgba(0, 0, 0, 0.20),
+    0 14px 40px rgba(0, 0, 0, 0.22),
+    0 28px 80px rgba(0, 0, 0, 0.30),
+    0 50px 140px rgba(0, 0, 0, 0.28),
+    /* Faint warm rim so the card reads as lifted, not outlined */
+    0 0 0 1px rgba(255, 255, 255, 0.04);
+  transform: translateY(-20px) scale(0.97);
+  opacity: 0;
+  transition:
+    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity   0.28s ease;
+}
+@media (prefers-reduced-motion: reduce) { .modal { transition: none } }
+
+.modalVisible {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+}
+
+/* -- Left accent strip -- */
+
+.accentStrip {
+  position: relative;
+  overflow: hidden;
+  background: #0a0b0b;
+  border-right: 1px solid rgba(255, 255, 255, 0.05);
+  /* Let the canvas fill the full height */
+  display: flex;
+  flex-direction: column;
+}
+
+/* Backdrop veil - a FLAT solid dim over the whole strip. No gradient, no ramp,
+   so there is zero alpha banding. It's a dormant haze: strong when the form is
+   empty (the chamber is dim/asleep), lifting toward nothing as the form fills
+   and the heartbeat quickens (the chamber wakes up). Opacity is the only thing
+   that animates - driven by --neosys-demo-veil-opacity set inline from fillRatio. */
+.accentVeil {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: #060606;
+  opacity: var(--neosys-demo-veil-opacity, 0.6);
+  transition: opacity 0.45s ease;
+}
+
+/* Subtle dot-grid texture - kept very faint so it's only just perceptible even
+   when the veil fully lifts; you have to look for it. */
+.accentGrid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle, rgba(255,255,255,0.028) 1px, transparent 1px);
+  background-size: 22px 22px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* NEOSYS wordmark - pinned top-left */
+.accentLogo {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  z-index: 3;
+  font-family: var(--neosys-font-family-display);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: rgba(255, 100, 40, 0.85);
+}
+
+/* Canvas fills the strip */
+.heartbeatCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  display: block;
+}
+
+/* Quote block - pinned TOP-RIGHT, mirroring the top-left wordmark */
+.accentBottom {
+  position: absolute;
+  top: 22px;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  padding: 0 24px 12px;
+  text-align: right;
+}
+
+.accentQuote {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  line-height: 1.65;
+  color: rgba(242, 240, 235, 0.45);
+  font-style: italic;
+}
+.accentQuote p { margin: 0 }
+
+/* -- Right form panel -- */
+
+.formPanel {
+  position: relative;
+  overflow-y: auto;
+  padding: 40px 40px 36px;
+  display: flex;
+  flex-direction: column;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,0.1) transparent;
+}
+.formPanel::-webkit-scrollbar { width: 4px }
+.formPanel::-webkit-scrollbar-track { background: transparent }
+.formPanel::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 2px }
+
+/* -- Form header -- */
+
+.formHeader { margin-bottom: 28px }
+
+.eyebrow {
+  display: inline-block;
+  font-family: var(--neosys-font-family-body);
+  font-size: 11.5px;
+  letter-spacing: 0.22em;
+  color: #ff6428;
+  margin-bottom: 10px;
+}
+
+.heading {
+  font-family: var(--neosys-font-family-display);
+  font-size: clamp(22px, 3vw, 30px);
+  font-weight: 700;
+  line-height: 1.15;
+  color: #f2f0eb;
+  margin: 0 0 10px;
+  letter-spacing: -0.01em;
+}
+
+.subheading {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: rgba(242, 240, 235, 0.5);
+  margin: 0;
+  max-width: 23.75rem;
+}
+
+/* -- Close button -- */
+
+.closeBtn {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: transparent;
+  color: rgba(242, 240, 235, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+}
+.closeBtn:hover {
+  color: #ff6428;
+  border-color: rgba(255, 100, 40, 0.35);
+  background: rgba(255, 100, 40, 0.06);
+}
+.closeBtn:focus-visible { outline: 2px solid #ff6428; outline-offset: 2px }
+
+/* -- Form layout -- */
+
+.form { display: flex; flex-direction: column }
+
+.fieldGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 16px;
+}
+
+/* Floating label + left rule.
+   The label starts life sitting INSIDE the field, doing the placeholder's job,
+   and rises to a small caption above it once the field is focused or filled -
+   so the field is self-describing at rest and still labelled while typing.
+   That means the label must come AFTER the control in the DOM (see FieldRow in
+   DemoModal.jsx) so `.input:focus ~ .fieldLabel` can reach it. The real
+   placeholder (the example value) only fades in on focus, once the label has
+   moved out of its way. */
+.fieldRow {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 18px;
+  padding-top: 15px; /* the strip the floated label lands in */
+}
+
+.fieldLabel {
+  position: absolute;
+  left: 14px;
+  top: 0;
+  font-family: var(--neosys-font-family-body);
+  font-size: 13.5px;
+  line-height: 1.4;
+  letter-spacing: 0;
+  color: rgba(242, 240, 235, 0.34);
+  pointer-events: none; /* clicks fall through to the input underneath */
+  transform-origin: left top;
+  /* Resting position: on the input's own text line (15px row padding + 10px
+     input padding). The floated state is just transform: none. */
+  transform: translateY(25px);
+  transition: transform 0.16s ease, color 0.16s ease, letter-spacing 0.16s ease;
+}
+
+/* Floated: focused, already filled, or forced up (the <select>, which has no
+   :placeholder-shown to key off). */
+.input:focus ~ .fieldLabel,
+.input:not(:placeholder-shown) ~ .fieldLabel,
+.fieldLabelUp {
+  transform: translateY(0) scale(0.76);
+  letter-spacing: 0.14em;
+  color: rgba(242, 240, 235, 0.5);
+}
+.fieldRow:focus-within .fieldLabel { color: #ff6428 }
+
+.input {
+  width: 100%;
+  padding: 10px 13px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  /* The left rule is the state indicator: grey at rest, accent on focus,
+     red when the field is in error. */
+  border-left: 2px solid rgba(255, 255, 255, 0.26);
+  border-radius: 0 2px 2px 0;
+  color: #f2f0eb;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13.5px;
+  line-height: 1.4;
+  transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+  box-sizing: border-box;
+  appearance: none;
+  -webkit-appearance: none;
+}
+/* Hidden at rest so it doesn't collide with the label sitting in the same spot. */
+.input::placeholder { color: transparent; transition: color 0.18s ease }
+.input:focus::placeholder { color: rgba(242, 240, 235, 0.3) }
+.input:focus {
+  outline: none;
+  border-color: rgba(255, 100, 40, 0.24);
+  border-left-color: #ff6428;
+  background: rgba(255, 100, 40, 0.04);
+  box-shadow: 0 0 0 3px rgba(255, 100, 40, 0.06);
+}
+
+.textarea { resize: vertical; min-height: 82px }
+
+/* "How did you hear about us?" select - styled like the inputs,
+   with a custom chevron so it matches in every browser */
+.select {
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpolyline points='6 9 12 15 18 9' fill='none' stroke='%236b6b60' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 14px;
+  padding-right: 36px;
+}
+.select option {
+  background: #101414;
+  color: #f2f0eb;
+}
+.selectEmpty {
+  color: rgba(242, 240, 235, 0.2);
+}
+
+/* -- Validation states -- */
+
+.inputError {
+  border-color: rgba(255, 90, 70, 0.28);
+  border-left-color: #ff5a46;
+  background: rgba(255, 90, 70, 0.05);
+}
+.inputError:focus {
+  border-color: rgba(255, 90, 70, 0.4);
+  border-left-color: #ff7a66;
+  background: rgba(255, 90, 70, 0.06);
+  box-shadow: 0 0 0 3px rgba(255, 90, 70, 0.08);
+}
+/* An errored field wins the label colour back from the focus rule above. */
+.fieldRow:focus-within .inputError ~ .fieldLabel,
+.inputError ~ .fieldLabel { color: #ff7a66 }
+
+.fieldError {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: #ff7a66;
+  margin-top: 5px;
+  animation: errIn 0.18s ease;
+}
+@keyframes errIn {
+  from { opacity: 0; transform: translateY(-2px) }
+  to   { opacity: 1; transform: translateY(0) }
+}
+
+/* -- Submit -- */
+
+.submitBtn {
+  margin-top: 8px;
+  width: 100%;
+  padding: 13px 24px;
+  background: #ff6428;
+  color: #0d0d0d;
+  border: none;
+  border-radius: 2px;
+  font-family: var(--neosys-font-family-body);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 46px;
+  transition: background 0.18s ease, transform 0.12s ease, box-shadow 0.18s ease;
+}
+.submitBtn:hover:not(:disabled) {
+  background: #ff7840;
+  box-shadow: 0 4px 20px rgba(255, 100, 40, 0.3);
+}
+.submitBtn:active:not(:disabled) { transform: translateY(1px) }
+.submitBtn:disabled { opacity: 0.7; cursor: not-allowed }
+.submitBtn:focus-visible { outline: 2px solid #ff6428; outline-offset: 2px }
+
+/* Live state - form is fully valid. The button takes the heartbeat's current
+   module colour and BREATHES at the same tempo as the heartbeat (--neosys-duration-heartbeat, set
+   inline from the form's fill). Very subtle: a faint brightness + soft glow
+   breath, no hard ring. */
+.submitBtnLive {
+  background: var(--neosys-color-heartbeat-active, #ff6428);
+  transition: background 0.5s ease, transform 0.12s ease;
+  animation: submitPulse var(--neosys-duration-heartbeat, 1500ms) ease-in-out infinite;
+}
+.submitBtnLive:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--neosys-color-heartbeat-active, #ff6428) 85%, white);
+}
+@keyframes submitPulse {
+  0%, 100% {
+    box-shadow: 0 0 24px 0 color-mix(in srgb, var(--neosys-color-heartbeat-active, #ff6428) 7%, transparent);
+    filter: brightness(1);
+  }
+  50% {
+    box-shadow: 0 0 40px 4px color-mix(in srgb, var(--neosys-color-heartbeat-active, #ff6428) 13%, transparent);
+    filter: brightness(1.05);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .submitBtnLive { animation: none }
+}
+
+.spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(13, 13, 13, 0.3);
+  border-top-color: #0d0d0d;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg) } }
+
+.disclaimer {
+  margin: 10px 0 0;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  color: rgba(242, 240, 235, 0.42);
+  text-align: center;
+}
+
+/* -- Success state -- */
+
+.success {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 14px;
+  padding: 8px 0 24px;
+  animation: fadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px) }
+  to   { opacity: 1; transform: translateY(0) }
+}
+
+/* -- Success check badge: an orange disc that pops in, with two rings that
+      ripple outward once, and a checkmark that draws itself on. -- */
+.successIcon {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 40%, rgba(255, 100, 40, 0.28), rgba(255, 100, 40, 0.08) 70%);
+  border: 1px solid rgba(255, 100, 40, 0.45);
+  color: #ff6428;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 0 6px rgba(255, 100, 40, 0.06), 0 8px 28px rgba(255, 100, 40, 0.16);
+  animation: successPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.05s both;
+}
+@keyframes successPop {
+  0%   { opacity: 0; transform: scale(0.4) }
+  60%  { opacity: 1; transform: scale(1.08) }
+  100% { opacity: 1; transform: scale(1) }
+}
+
+.successIconRing {
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 100, 40, 0.5);
+  opacity: 0;
+  animation: successRipple 1.6s cubic-bezier(0.16, 1, 0.3, 1) 0.35s 1 forwards;
+}
+.successIconRing:nth-child(2) { animation-delay: 0.55s }
+@keyframes successRipple {
+  0%   { opacity: 0.7; transform: scale(1) }
+  100% { opacity: 0;   transform: scale(1.9) }
+}
+
+/* Draw the checkmark stroke on (dasharray ≈ path length). */
+.successCheck {
+  stroke-dasharray: 30;
+  stroke-dashoffset: 30;
+  animation: successDraw 0.4s ease-out 0.35s forwards;
+}
+@keyframes successDraw {
+  to { stroke-dashoffset: 0 }
+}
+
+.successEyebrow {
+  font-family: var(--neosys-font-family-body);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: #ff6428;
+  margin-top: 4px;
+}
+
+.successHeading {
+  font-family: var(--neosys-font-family-display);
+  font-size: 24px;
+  font-weight: 700;
+  color: #f2f0eb;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.successCopy {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  line-height: 1.65;
+  color: rgba(242, 240, 235, 0.55);
+  margin: 0;
+  max-width: 20.625rem;
+}
+
+.successClose {
+  margin-top: 10px;
+  padding: 11px 30px;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 2px;
+  color: rgba(242, 240, 235, 0.7);
+  font-family: var(--neosys-font-family-body);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  cursor: pointer;
+  transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease;
+}
+.successClose:hover {
+  border-color: rgba(255, 100, 40, 0.5);
+  color: #ff6428;
+  background: rgba(255, 100, 40, 0.06);
+}
+.successClose:focus-visible { outline: 2px solid #ff6428; outline-offset: 2px }
+
+/* -- Submit error (failed send) -- */
+.submitError {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #ff6b5c;
+  background: rgba(255, 80, 60, 0.08);
+  border: 1px solid rgba(255, 80, 60, 0.25);
+  border-radius: 4px;
+  padding: 10px 12px;
+  margin: 0 0 -4px;
+}
+
+/* Honor reduced-motion: skip the pop/ripple/draw flourishes. */
+@media (prefers-reduced-motion: reduce) {
+  .success,
+  .successIcon,
+  .successCheck { animation: none }
+  .successCheck { stroke-dashoffset: 0 }
+  .successIconRing { display: none }
+}
+
+/* -- Responsive -- */
+
+/* Phones: the modal becomes a TRUE full-screen sheet. Previously it was a
+   centered / bottom-sheet card capped at 100vh|92vh - but mobile browsers report
+   100vh taller than the visible area (the URL bar overlays it), so the bottom of
+   a tall form (the submit button) got pushed behind the chrome and looked cut
+   off. Filling the dynamic viewport (100dvh) and letting the form scroll INSIDE
+   it guarantees every field + the submit button are reachable. */
+@media (max-width: 680px) {
+  .overlay { padding: 0 }
+  .modal {
+    /* Flex column (not the desktop 2-col grid) so the form panel can flex to
+       fill the sheet and own the scroll. */
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: none;
+    height: 100vh;          /* fallback for browsers without dvh */
+    height: 100dvh;         /* dynamic viewport - excludes the URL bar */
+    max-height: 100vh;
+    max-height: 100dvh;
+    border: none;
+    border-radius: 0;
+  }
+  .accentStrip { display: none }
+  .formPanel {
+    flex: 1;
+    min-height: 0;          /* let the flex child shrink so it can scroll */
+    /* safe-area insets keep content clear of the notch and home indicator */
+    padding: calc(32px + env(safe-area-inset-top)) 24px calc(28px + env(safe-area-inset-bottom));
+  }
+  .fieldGrid { grid-template-columns: 1fr }
+  /* Pin close to the sheet corner so it never scrolls away with the form.
+     Fixed resolves against the full-screen modal box (its identity transform
+     establishes the containing block). */
+  .closeBtn {
+    position: fixed;
+    width: 44px; height: 44px;
+    top: calc(12px + env(safe-area-inset-top));
+    right: 12px;
+    background: rgba(16, 20, 20, 0.7);
+    backdrop-filter: blur(6px);
+  }
+  /* HIG touch targets + iOS: inputs under 16px font trigger auto-zoom on focus.
+     17px is the reading floor; never drop this below 16px. */
+  .input { min-height: 44px; font-size: 17px; padding: 12px 13px }
+  .successClose { min-height: 44px }
+
+  /* The label doubles as the placeholder at rest, so it has to match the
+     input's 17px line exactly - and sit 12px lower, matching the taller
+     mobile input padding. Floated, 0.76 of 17px is still 12.9px. */
+  .fieldRow { padding-top: 19px } /* 17px × 1.4 × 0.76 ≈ 18px of floated label */
+  .fieldLabel { font-size: 17px; transform: translateY(31px) }
+  .input:focus ~ .fieldLabel,
+  .input:not(:placeholder-shown) ~ .fieldLabel,
+  .fieldLabelUp { transform: translateY(0) scale(0.76) }
+
+  /* The accent left rule is no longer mobile-only - it's the field's resting
+     structure at every width now (see .input above), so there's nothing left
+     to add here beyond the taller metrics. */
+
+  /* Submit rides the bottom of the scrolling panel (thumb zone) instead of
+     sitting at the far end of a long form. Sticky, not fixed, so it never
+     covers the disclaimer once the form is scrolled to the end. */
+  .submitBtn {
+    position: sticky;
+    bottom: calc(4px + env(safe-area-inset-bottom));
+    z-index: 3;
+    min-height: 52px;
+    font-family: var(--neosys-font-family-display);
+    font-size: 1.05rem;
+    font-weight: 400;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #0a0b0b;
+    /* Ring of panel colour so scrolled fields never peek past the button edge. */
+    box-shadow: 0 0 0 8px #101414;
+  }
+  .submitBtn:hover:not(:disabled) { box-shadow: 0 0 0 8px #101414 }
+  .disclaimer { margin-top: 20px }
+}
+
+/* Honeypot wrapper - see the long note in DemoModal.jsx. Deliberately NOT
+   display:none or visibility:hidden: those are the two things a competent
+   scraper checks before filling a field. Positioned off-canvas instead, which
+   leaves it in the layout and in the DOM exactly like a real input. */
+.honeypot {
+  position: absolute;
+  left: -9999px;
+  top: auto;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
