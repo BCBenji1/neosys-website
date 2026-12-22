@@ -1,4 +1,4 @@
-# Neosys Website
+# Test Website
 
 A React site built with Vite. The commands below turn it into plain HTML, CSS,
 and JS that any normal web server can serve. There is no database and no backend.
